@@ -26,7 +26,7 @@ run(async({open,p,assert,ev,shot})=>{
    if(tray.x<-.5||tray.right>innerWidth+.5)errors.push(['material tray viewport'])
    $('#tray').hidden=true
    for(let i=0;i<6;i++){
-    arch.market(arch.origin,i)
+    if(i===5)openWardrobe();else arch.market(arch.origin,i)
     if(!i)for(const el of panel.querySelectorAll('details'))el.open=true
     test(['warehouse','routes','orders','ledger','league','wardrobe'][i])
    }
@@ -43,7 +43,7 @@ run(async({open,p,assert,ev,shot})=>{
    await ev(()=>arch.market());await shot('有鸟焉-竖屏经营')
    await ev(()=>arch.market(arch.origin,1));await shot('有鸟焉-竖屏航线')
    await ev(()=>arch.market(arch.origin,4));await shot('竖屏海盟')
-   await ev(()=>arch.market(arch.origin,5));await shot('竖屏同行')
+   await ev(()=>openWardrobe());await shot('竖屏同行')
    await ev(()=>arch.townList());await shot('竖屏营建簿')
    await ev(()=>arch.planLane(arch.world.tile(1,0)));await shot('有鸟焉-竖屏开航')
   }

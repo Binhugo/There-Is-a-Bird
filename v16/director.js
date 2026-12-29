@@ -118,7 +118,7 @@ function takeBird(o,u){
  a.stone.visible=u>.079&&u<diveAt
  const grip=easeWing((u-.059)/.021)*easeWing((diveAt+.024-u)/.024)
  a.pose(clock,fly,beat,bow,grip,false,soar,bank)
- if(endless)dressBird(a,arch.world.exchange.guild.wear,clock,fly,bank)
+ dressBird(a,Wardrobe.current().wear,clock,fly,bank)
  o.track=b.rotation.y
  o.point.copy(b.position);o.point.y+=.551
  o.point.x-=.123*cos(o.track);o.point.z+=.123*sin(o.track)

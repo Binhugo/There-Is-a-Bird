@@ -6,7 +6,7 @@ run(async({open,p,ev,shot,assert})=>{
  const touch=key=>p.locator(key).first().tap()
  for(const [width,height]of [[390,844],[320,568],[740,360]]){
   await p.setViewportSize({width,height})
-  await touch('#tradeDesk');await touch('[data-port-tab="5"]')
+  await touch('#wardrobe')
   const bounds=await ev(()=>{
    const frame=$('#modelOrbit').getBoundingClientRect(),canvas=$('#modelOrbit canvas').getBoundingClientRect()
    return [Math.abs(frame.width-canvas.width),Math.abs(frame.height-canvas.height)]

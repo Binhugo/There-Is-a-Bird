@@ -47,7 +47,7 @@ async function prepareOcean(){
  arch.refill();arch.inited=true
  birdPos.copy(nest);flightCompanion(time,0,0,true);yaw=-.18;pitch=.66;zoom=.93;rate=2;$('#speed').textContent='2×'
  arch.refresh()
- if(trialHarbor&&!data){target.set(4.8,0,.7);center.copy(target);zoom=1.24;pitch=.663;yaw=-.16;notice('双港试航 · 从航运查看商船，接海契，换羽饰',5300)}
+ if(trialHarbor&&!data){target.set(4.8,0,.7);center.copy(target);zoom=1.24;pitch=.663;yaw=-.16;notice('双港试航 · 在航运接海契，右上角可换装和选伙伴',5300)}
  if(m.zone){
   outline=m.zone.map(([a,b])=>V(a,0,b));continuous(true)
   if(!paused)pause()
@@ -487,7 +487,7 @@ Object.assign(Archipelago.prototype,{
    '<p class="summary">已开辟 '+this.world.tiles.size+' 片海域，投石 '+this.m.drops+' 次，种下 '+this.m.grove+' 棵树，累计营造 '+this.m.build+' 件景物。</p>'+
    '<button class="discover" onclick="arch.logbook()">'+badge('compass')+'七海长卷　'+this.world.jewels.size+' / 7　›</button>'+
    '<button class="discover" onclick="arch.market()">'+badge('junk')+'港务司　岛屿经营与贸易　›</button>'+
-   '<button class="discover" onclick="arch.market(arch.origin,5)">'+badge('bird')+'百鸟同行　伙伴与精卫羽饰　›</button>'+
+   '<button class="discover" onclick="openWardrobe()">'+badge('bird')+'百鸟同行　伙伴与精卫羽饰　›</button>'+
    '<button class="discover" onclick="arch.market(arch.origin,4)">'+badge('feather')+'海盟　接取海契与羽印　›</button>'+
    this.lampCard()+'<button class="discover" onclick="showAtlas()">'+badge('leaf')+'生灵图鉴　'+seenCount()+' / '+bestiary.length+'　›</button>'+
    '<details open><summary>如何开海</summary><section>每次有效投石都可得潮贝，露出新岸越多，所得越多。种树可得灵木。每 30 秒会获得潮汐补给，渔灯埠和木作坊能提高产量。<br>点击「开海」选择已知海域旁的加号。新旧海域直接拼接，可以跨界修堤。拖动地图查看远方，点击已有海域即可移驻。「航簿」支持收藏与搜索，选择海域还能为它起名。拖动海面平移，右键旋转或双指缩放。</section></details>'+
@@ -540,7 +540,7 @@ Object.assign(Archipelago.prototype,{
   dialogView('岛上营造','无尽海域 · 选址营建',
    '<div class="valueStrip">'+moneyHtml(m.wallet)+'<button class="on" id="startLink" onclick="arch.selectLink()">飞虹栈桥</button><button id="manageWork" onclick="arch.choose(-1)">布局管理</button></div>'+
    '<p class="hint">点击新陆地安放，工坊可升至三阶。点「布局管理」再点建筑或树木即可调整。选「飞虹栈桥」依次点两岸。桥的起点海域有渔灯埠和另一种工坊，就能开通商埠。</p>'+
-   '<h3>港口与工坊</h3><div class="quickShop"><button onclick="arch.townList()">营建簿 · 查看升级外观</button><button onclick="arch.market(arch.origin,5)">伙伴和羽饰</button></div><div class="buildGrid">'+plans.slice(7,13).map((p,i)=>tab(p,i+7)).join('')+'</div>'+
+   '<h3>港口与工坊</h3><div class="quickShop"><button onclick="arch.townList()">营建簿 · 查看升级外观</button><button onclick="openWardrobe()">伙伴和羽饰</button></div><div class="buildGrid">'+plans.slice(7,13).map((p,i)=>tab(p,i+7)).join('')+'</div>'+
    '<div class="townHeading"><h3>岛屿经营</h3><button class="on" onclick="arch.market()">港务司　›</button></div><div class="buildGrid">'+plans.slice(13,21).map((p,i)=>tab(p,i+13)).join('')+'</div><div class="townHeading"><h3>珠漆与海盟</h3><button onclick="arch.market(arch.origin,4)">海契　›</button></div><div class="buildGrid">'+plans.slice(21).map((p,i)=>tab(p,i+21)).join('')+'</div>'+
    this.wonderCard()+this.lampCard()+'<h3 style="margin:18px 0 8px">山海景物</h3><div class="buildGrid">'+plans.slice(0,7).map(tab).join('')+'</div>'+
    '<div class="actions"><button onclick="openCharts()">试炼收星</button><button onclick="arch.manifest()">产出与委托</button><button onclick="panel.close()">回到海面</button></div>',true)

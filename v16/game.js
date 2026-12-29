@@ -241,8 +241,7 @@ function flight(dt){
  branch.position.set(0,0,0)
 }
  cargo.visible=phase==='drop'&&!job.twig&&!landed
- if(endless)flightCompanion(time,fly,bank)
- else helper.pivot.visible=plants.length>=3
+ flightCompanion(time,fly,bank)
  if(helper.pivot.visible){
  helper.pivot.position.copy(birdPos).add(V(-.53,.37,-.53));helper.pivot.rotation.copy(bird.pivot.rotation);helper.pose(time,fly,beat*1.27,bow,carry,false,glide,bank);pebble.visible=stone.visible
  }
@@ -272,6 +271,8 @@ async function launch(){
  initWorld();setupExtras();initStudio()
  if(endless)await prepareOcean()
  else setupLots()
+ await Wardrobe.init()
+ $('#wardrobe').onclick=openWardrobe
  document.getElementById('boot').remove()
  requestAnimationFrame(frame)
 }

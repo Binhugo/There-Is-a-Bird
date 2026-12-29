@@ -400,9 +400,9 @@ function dressBird(owner,wear,t,fly,bank){
 }
 const travellingCourt=group(scene,0,0,0),travellers=[]
 function flightCompanion(t,fly,bank,snap=false){
- const guild=arch.world.exchange.guild,j=guild.friend
+ const guild=Wardrobe.current(),j=guild.friend
  dressBird(bird,guild.wear,t,fly,bank)
- helper.pivot.visible=!j&&arch.m.grove>=3
+ helper.pivot.visible=!j&&(Wardrobe.chosen()||(endless?arch.m.grove:plants.length)>=3)
  travellingCourt.visible=j!==0
  if(!j)return
  const pet=travellers[j]??=makeSpirit(j)

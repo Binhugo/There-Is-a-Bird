@@ -61,6 +61,7 @@ const TideStore=(()=>{
  }
  function persist(world,replace=false){
   if(!world||suspended&&!replace)return chain
+  Wardrobe.record(world.m.trade.guild)
   const full=!db||replace||revision===0
   const ids=[...(full?world.tiles.keys():world.dirty)]
   const meta=structuredClone(world.m),tiles=ids.map(id=>structuredClone(world.pack(id)))

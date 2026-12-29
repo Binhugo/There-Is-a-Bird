@@ -84,10 +84,10 @@ Object.assign(Archipelago.prototype,{
   const top=`<div class="harbor">
    <div class="harborBand">${harborEtching()}<div><small>第 ${this.m.cycles+1} 潮　·　${SeaTrade.seasons[e.season]}</small><strong>${w.name(q)}</strong>
     <span>${t.pier?SeaTrade.ranks[q.port.rank]+'　·　':''}特产 ${goods[special]}　·　求购 ${goods[want]}</span></div></div>
-   <div class="harborNav">${townSelect(this,q,list,'portSelect')}<div class="wharfTabs">${['经营','航线','商单','账簿','海盟','同行'].map((n,i)=>`<button class="${i===tab?'on':''}" data-port-tab="${i}">${n}</button>`).join('')}</div></div>
+   <div class="harborNav">${townSelect(this,q,list,'portSelect')}<div class="wharfTabs">${['经营','航线','商单','账簿','海盟'].map((n,i)=>`<button class="${i===tab?'on':''}" data-port-tab="${i}">${n}</button>`).join('')}</div></div>
    ${flash?`<div class="dockFlash" role="status">${flash}</div>`:''}`
   const title=trialHarbor?'双港试航 · 独立存档':'无尽海域 · 百鸟归帆'
-  const body=[()=>this.portOverview(q),()=>this.lanes(q),()=>this.ordersPage(q),()=>this.ledger(q),()=>this.leaguePage(q),()=>this.wardrobePage(q)][tab]()
+  const body=[()=>this.portOverview(q),()=>this.lanes(q),()=>this.ordersPage(q),()=>this.ledger(q),()=>this.leaguePage(q)][tab]()
   dialogView('港务司',title,top+body+`<div class="dockFoot"><span>${moneyHtml(w.m.wallet)}<small>　${30-floor(w.m.rot)} 秒后涨潮</small></span><button id="portLocate">${q===this.origin?'返回海面':'移驻此岛'}</button></div></div>`,true)
   const redraw=(i=tab,s='')=>this.market(q,i,s)
   const update=(s='',i=tab)=>{this.refresh();this.save();redraw(i,s)}

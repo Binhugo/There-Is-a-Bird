@@ -59,7 +59,7 @@
 .quickShop{justify-content:flex-start;flex-wrap:wrap;margin:8px 0}
 .quickShop button{border-radius:14px;background:#f0dfc1;font-size:13px;padding:7px 14px}
 @media(max-width:820px){
- .harbor .wharfTabs{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+ .harbor .wharfTabs{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
  .harbor .wharfTabs button{width:100%;padding-inline:3px}
  .harborNav{flex-wrap:wrap}
  .harbor #portSelect{width:100%}
@@ -268,4 +268,23 @@
 @media(max-width:350px){
  .harbor .wharfButtons button{padding-inline:8px;font-size:12px}
  .dockTitle{flex-wrap:wrap}
+}
+
+/* Main wardrobe stays readable independently of the port controls. */
+nav #wardrobe{color:#fff8de;background:linear-gradient(120deg,#217467,#155550);border:1px solid #fff0bc;box-shadow:0 2px 9px #13433930;gap:6px;white-space:nowrap}
+nav #wardrobe i{color:#ffdb8c}
+nav #wardrobe em{font-style:normal}
+nav #wardrobe:hover{background:#247769}
+.dressingRoom .dressTop{margin:0 0 6px}
+@media(min-width:1251px) and (max-width:1500px) and (min-height:571px){#clock{left:44%}nav{gap:6px}nav .glass:not(.icon){padding-inline:12px}}
+@media(max-width:1300px){nav #wardrobe{padding-inline:10px}nav #wardrobe em{display:none}nav #worldLink i{display:none}}
+@media(max-width:1120px){nav #chart i,nav #book i{display:none}nav .glass:not(.icon){padding-inline:9px}}
+@media(max-width:740px){nav #wardrobe i{display:none}nav #worldLink i{display:none}nav #chart i,nav #book i{display:none}}
+@media(max-width:650px){nav .glass:not(.icon){padding-inline:7px}nav #wardrobe{padding-inline:8px}}
+@media(max-width:460px){header .seal,header small{display:none}nav .glass:not(.icon){padding-inline:6px}nav #wardrobe{padding-inline:6px}}
+@media(max-width:380px){nav{gap:2px}nav .glass:not(.icon),nav #wardrobe{padding-inline:4px}nav .icon{width:28px}header h1{font-size:18px;letter-spacing:0}}
+@media(max-width:342px){nav .glass:not(.icon),nav #wardrobe{padding-inline:3px}nav .icon{width:26px}nav .glass{font-size:11px}}
+@media(max-height:570px) and (orientation:landscape) and (max-width:820px){
+ nav .glass:not(.icon),nav #wardrobe{padding-inline:6px;font-size:12px}
+ nav #wardrobe i{display:none}
 }

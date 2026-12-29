@@ -56,7 +56,7 @@ Object.assign(Archipelago.prototype,{
   const w=this.world,e=w.exchange,s=e.guild,{goods}=SeaTrade
   const f=Guild.current(e),rank=Guild.rank(s),next=Guild.ranks[rank+1],name=k=>w.name(e.get(k))
   const heading=`<div class="guildIntro">${sealMark()}<div><strong>${Guild.ranks[rank][1]}</strong><small>${s.seals} 枚羽印　·　${next?'再得 '+(next[0]-s.seals)+' 枚晋升'+next[1]:'海盟最高称号 · 继续挑战连赏'}</small></div>
-   <button data-port-tab="5">伙伴与羽饰　›</button></div>`
+   <button onclick="openWardrobe()">换装与伙伴　›</button></div>`
   let html=heading+this.yardInvite(q)
   if(f){
    html+=`<div class="dockTitle"><h3>${Guild.missions[f.kind]}</h3><span>${f.remaining>0?'加赏剩 '+showTime(f.remaining):'仍可领取基本酬劳'}</span></div>
@@ -137,7 +137,6 @@ Object.assign(Archipelago.prototype,{
     s.active=null;s.streak=0;update('已解除海契。')
    })
   }
-  if(tab===5)this.wireWardrobe(q,update)
  }
 })
 
@@ -162,16 +161,15 @@ function viewingWindow(title){
   <g stroke="#d6edcd" opacity=".43" stroke-width="1.5" fill="none"><path d="M-4 31h68q19 0 22 10H32q-17 0-19 6h42M483 31h-63q-22 0-28 8h61q7 0 14 9h-68M-15 99h68q28 0 28 10H25m427 3h-84q-18-1-20-8h73"/></g></svg>
   <span class="windowTag">${title}</span><div class="modelOrbit" id="modelOrbit"></div></div>`
 }
-function boonText(e,j){
- const lev=Guild.tier(e.guild.bonds[j])
- return [e.w.m.grove>=3?'每次有效投石多得 '+lev+' 贝':'种下三棵树后随行，投石多得 '+lev+' 贝',
+function boonText(s,j){
+ const lev=Guild.tier(s.bonds[j])
+ if(!endless)return ['喜欢停在精卫的翅尖旁','踏云捣药，伴你填海','掠海追风，与你同行','展开长翎，翩跹相随','踩着祥云，九尾随风'][j]
+ return [arch.m.grove>=3?'每次有效投石多得 '+lev+' 贝':'种下三棵树后，投石多得 '+lev+' 贝',
   '每潮捎回 '+lev+' 灵木','所有船航速 +'+(lev*6)+'%','各港每潮特产 +'+lev+' 箱','每箱海运外销 +'+lev+' 贝'][j]
 }
-Object.assign(Archipelago.prototype,{
- wardrobePage(q){
-  const e=this.world.exchange,s=e.guild
-  return `<div class="wardrobe"><div class="dressTop"><h3>百鸟同行</h3>
-    <button data-port-tab="4">${sealMark()} ${s.seals} 羽印　·　接海契　›</button></div>
+function wardrobePage(s){
+  return `<div class="wardrobe"><div class="dressTop"><h3>精卫试衣间</h3>
+    <button id="findSeals">${sealMark()} ${endless?s.seals+" 羽印 · 接海契":"如何解锁"}　›</button></div>
    <div class="dressingGrid">
     <div class="mirror">${viewingWindow('精卫　·　拖动旋转')}<div class="poseBar"><button id="jointPose" class="on">同行</button><button id="petPose">看伙伴</button><button id="glidePose">展翼</button></div>
      <div id="bondCard"></div></div>
@@ -181,11 +179,16 @@ Object.assign(Archipelago.prototype,{
     <div class="outfitLines">${['套装','头饰','胸饰','尾饰'].map((n,j)=>`<div><label>${n}</label>${Guild.styles.map((row,i)=>`<button data-fit="${j},${i}" title="${row[j]}${Guild.dress(s,i)?'':i===5?' · 集齐七海航印':' · 需 '+row[4]+' 羽印'}">${!j?`<i style="--stone:${['#28556a','#c64a31','#259d91','#869ccb','#d89726','#985fb7'][i]}"></i>`:''}<span>${row[j]}</span>${!j&&!Guild.dress(s,i)?`<small>${i===5?'七海':row[4]+' 印'}</small>`:''}</button>`).join('')}</div>`).join('')}</div>
     <div class="fitFoot"><span id="outfitTip" role="status"></span><button id="resetFit">还原</button><button id="equip" class="on">携伴出发</button></div>
     </div></div>
-    <details class="bondInfo"><summary>结缘与解锁</summary><p>精卫一次可带一位伙伴。随行每潮增加 1 点羁绊，百鸟苑每阶再加 1 点，群岛最多额外 3 点。完成海契每枚羽印再加 3 点。累计 10、35、90 点时，伙伴能力升阶。</p><p>海契交付后自动获得羽印。1 枚结识沧海鲲，5 枚结识青鸾，12 枚结识九尾狐。累积 2、8、20 枚可依次穿戴碧潮、霜月、朝阳。用金翎宝船集齐七海航印可解锁星海套装。双港试航和正式无尽分别记录。</p></details>
+    <details class="bondInfo"><summary>结缘与解锁</summary><p>精卫一次可带一位伙伴。确认后所有模式共用外观与随行选择。无尽海域与双港试航中，随行每潮增加 1 点羁绊，百鸟苑每阶再加 1 点，群岛最多额外 3 点。完成海契每枚羽印再加 3 点。累计 10、35、90 点时，伙伴能力升阶。</p><p>海契交付后自动获得羽印。1 枚结识沧海鲲，5 枚结识青鸾，12 枚结识九尾狐。累积 2、8、20 枚可依次穿戴碧潮、霜月、朝阳。用金翎宝船集齐七海航印可解锁星海套装。双港试航和正式无尽分别记录羽印和羁绊，解锁按较高进度共享。其他模式可以携伴飞行，不改变关卡分数。</p></details>
    </div>`
- },
- wireWardrobe(q,update){
-  const e=this.world.exchange,s=e.guild,draft={friend:s.friend,wear:s.wear.slice(),focus:false,flying:false}
+ }
+function wireWardrobe(s){
+  const details=panel.querySelector(".bondInfo")
+  $("#findSeals").onclick=()=>{
+   if(endless)return arch.market(arch.origin,4)
+   details.open=true;details.scrollIntoView({block:"nearest"})
+  }
+  const draft={friend:s.friend,wear:s.wear.slice(),focus:false,flying:false}
   const refresh=()=>{
    const j=draft.friend,[n,title]=Guild.friends[j],xp=s.bonds[j],grade=Guild.tier(xp),next=[10,35,90,90][grade-1]
    for(const el of panel.querySelectorAll('[data-pet]')){
@@ -199,14 +202,14 @@ Object.assign(Archipelago.prototype,{
    }
    const need=max(Guild.friends[j][3],...draft.wear.map(k=>Guild.styles[k][4]))
    const mystic=draft.wear.includes(5)&&!Guild.dress(s,5)
-   $('#outfitTip').textContent=mystic?'试看 · 需集齐七海航印':need>s.seals?'试看 · 还需 '+(need-s.seals)+' 枚羽印':!j&&this.m.grove<3?'种满三棵树，赤羽雀就会跟来。':'可以携伴出发'
-   $('#equip').disabled=mystic||need>s.seals
+   $('#outfitTip').textContent=mystic?'试看 · 需集齐七海航印':need>Guild.marks(s)?'试看 · 还需 '+(need-Guild.marks(s))+' 枚羽印':'保存后所有模式可见'
+   $('#equip').disabled=mystic||need>Guild.marks(s)
    $('#jointPose').classList.toggle('on',!draft.focus&&!draft.flying)
    $('#petPose').classList.toggle('on',draft.focus)
    $('#glidePose').classList.toggle('on',draft.flying)
    $('.windowTag').textContent=(draft.focus?n:'精卫')+'　·　拖动旋转'
    $('#bondCard').innerHTML=`<div class="bondName"><b>${n}</b><small>${title}　·　${gradeLabel[grade-1]}阶</small></div>
-    <span>${boonText(e,j)}</span><div class="bondGauge"><progress max="${next}" value="${xp}"></progress><small>${grade===4?'同心 · 满阶':xp+' / '+next+' 羁绊'}</small></div>`
+    <span>${boonText(s,j)}</span><div class="bondGauge"><progress max="${next}" value="${xp}"></progress><small>${grade===4?'同心 · 满阶':xp+' / '+next+' 羁绊'}</small></div>`
   }
   for(const el of panel.querySelectorAll('[data-pet]'))el.onclick=()=>{draft.friend=+el.dataset.pet;refresh()}
   for(const el of panel.querySelectorAll('[data-fit]'))el.onclick=()=>{
@@ -216,15 +219,11 @@ Object.assign(Archipelago.prototype,{
   }
   for(const key of ['jointPose','petPose','glidePose'])$('#'+key).onclick=()=>{draft.focus=key==='petPose';draft.flying=key==='glidePose';refresh()}
   $('#resetFit').onclick=()=>{draft.friend=s.friend;draft.wear=s.wear.slice();draft.focus=draft.flying=false;refresh()}
-  $('#equip').onclick=()=>{
-   if(!Guild.equip(e,draft.friend,draft.wear))return
-   this.save();this.refresh();panel.close();flightCompanion(time,phase==='idle'?0:1,0,true)
-   tone(818,.287,.035,1224)
-   notice(!s.friend&&this.m.grove<3?'羽饰已穿戴 · 种满三棵树，赤羽雀就会跟来':Guild.friends[s.friend][0]+'已随行 · 点观鸟查看新装')
-  }
+  $('#equip').onclick=()=>Wardrobe.apply(draft.friend,draft.wear)
   refresh()
   Atelier.wardrobe($('#modelOrbit'),draft)
- },
+ }
+Object.assign(Archipelago.prototype,{
  townList(q=this.origin,index=-1,kind=-1,flash=''){
   const w=this.world,roster=q.lots.map((v,i)=>[v,i]).filter(([v])=>v[2]>=7)
   if(index<0&&kind<0&&roster.length)index=roster[0][1]
@@ -284,16 +283,16 @@ Object.assign(Archipelago.prototype,{
    <div class="chartsCollected">${OR.climates.map(([name,sub],i)=>{
     const met=!!(y.charts&(1<<i))
     return `<div class="${met?'collected':''}">${portrait('wonder'+i)}<b>${name}</b><small>${met?'已留航印':sub}</small></div>`
-   }).join('')}</div><div class="dockFlash">${y.charts===127?'七海巡游达成 · 同行页已开放星海羽饰。':'金翎宝船送货抵港即可盖印，同类海域计一次。首达各赠 45 贝与 12 木，集齐七枚解锁星海羽饰。'}</div>`
+   }).join('')}</div><div class="dockFlash">${y.charts===127?'七海巡游达成 · 换装与伙伴已开放星海羽饰。':'金翎宝船送货抵港即可盖印，同类海域计一次。首达各赠 45 贝与 12 木，集齐七枚解锁星海羽饰。'}</div>`
   dialogView('海盟船坞','海契与船队　·　百鸟归帆',`<div class="harbor yard">${title}${flash?`<div class="dockFlash" role="status">${flash}</div>`:''}${receipt}
-   <div class="dockFoot"><button id="yardBack">回到海盟</button><div class="wharfButtons"><button id="yardFleet">管理船队</button><button id="yardWear">同行</button></div></div></div>`,true)
+   <div class="dockFoot"><button id="yardBack">回到海盟</button><div class="wharfButtons"><button id="yardFleet">管理船队</button><button id="yardWear">换装与伙伴</button></div></div></div>`,true)
   const done=()=>{this.refresh();this.save();this.shipyard(q,e.b.ledger[0])}
   if(t){
    $('#giveFrom').onchange=ev=>this.shipyard(e.get(ev.target.value))
    $('#giveGoods').onclick=()=>{if(Treasure.donate(e,q))done()}
    $('#finishYard').onclick=()=>{if(Treasure.finish(e,q)){tone(683,.41,.04,1173);done()}}
   }
-  $('#yardBack').onclick=()=>this.market(q,4);$('#yardFleet').onclick=()=>this.market(q,1);$('#yardWear').onclick=()=>this.market(q,5)
+  $('#yardBack').onclick=()=>this.market(q,4);$('#yardFleet').onclick=()=>this.market(q,1);$('#yardWear').onclick=openWardrobe
   Atelier.ship($('#modelOrbit'))
  }
 })
