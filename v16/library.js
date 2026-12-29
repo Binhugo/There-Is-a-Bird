@@ -11,6 +11,7 @@ function showBook(end=false){
  const prefix=chart?'试炼 · '+chart.scene:place
  dialogView(end?'长堤已成，山海相逢':'山海册',prefix,
  '<p class="summary">衔石 '+drops+' 次　林木 '+plants.length+' 棵　历时 '+floor(age/60)+' 分</p>'+
+ (mode==='story'?FeatherPath.banner():'')+
  (end?'<p>'+tale[5][2]+'</p>':'')+
  (!chart&&!free?'<details '+(end?'open':'')+'><summary>心愿与故事　'+(stage+1)+' / 6</summary>'+pages+'</details>':'')+
  (!chart&&!free&&stage===5?'<details><summary>东海寻珍</summary>'+quests.map((q,j)=>'<section><strong>'+q[2]+'</strong>'+(unlocked[j]?q[4]:q[3])+'</section>').join('')+'</details>':'')+

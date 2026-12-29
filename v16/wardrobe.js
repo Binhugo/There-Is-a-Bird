@@ -8,7 +8,8 @@ const Wardrobe=(()=>{
  const write=()=>setLocal(key,{pick,marks,star,bonds})
  function record(s){
   if(!s)return
-  const n=min(20,Guild.marks(s)),complete=Guild.dress(s,5)
+  FeatherPath.rememberSea(s)
+  const n=min(20,Guild.marks(s)),complete=s.yard.charts===127||!!s.outfits?.star
   if(n<=marks&&(!complete||star)&&bonds.every((v,i)=>v>=s.bonds[i]))return
   marks=max(marks,n);star=star||complete
   bonds=bonds.map((v,i)=>max(v,s.bonds[i]))
@@ -38,6 +39,7 @@ const Wardrobe=(()=>{
  const validBonds=v=>Array.isArray(v)&&v.length===5&&v.every(n=>Number.isInteger(n)&&n>=0&&n<=90)
  function share(s){
   if(marks>s.seals||star&&s.yard.charts!==127)s.outfits={marks,star}
+  FeatherPath.share(s)
   if(!endless)land.bonds=bonds.slice()
  }
  async function init(){
@@ -53,9 +55,10 @@ const Wardrobe=(()=>{
    write()
   }
   const s=current()
-  record(s);share(s)
+  star=star||FeatherPath.exportRecord().seas===7
+  record(s);share(s);FeatherPath.init()
   const v=saved?.pick
-  if(v&&Guild.equip({guild:s},v.friend,v.wear))pick={friend:s.friend,wear:s.wear.slice()}
+  if(v&&Guild.equip({guild:s},v.friend,v.wear)){pick={friend:s.friend,wear:s.wear.slice()};write()}
   flightCompanion(time,0,0,true)
  }
  function apply(friend,wear){
@@ -78,8 +81,9 @@ const Wardrobe=(()=>{
  return {init,chosen,record,current,prepare,apply}
 })()
 
-function openWardrobe(){
+function openWardrobe(code,previous){
  const s=Wardrobe.prepare()
  dialogView('换装与伙伴','百鸟同行　·　所有模式共用','<div class="harbor dressingRoom">'+wardrobePage(s)+'</div>',true)
- wireWardrobe(s)
+ FeatherPath.seen()
+ wireWardrobe(s,FeatherPath.find(code),previous)
 }

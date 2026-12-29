@@ -89,7 +89,7 @@ function ui(){
  $('progress').value=k?min(1,n/3):min(.92,drops/3)
  $('#stats').textContent='衔石 '+drops+' 次　 ·　 树木 '+n+' 棵'
  $('#tip').textContent=twig?'点击新岛种树 · 树木之间留一点距离':hasLand?'继续填海，或选择树枝在新岛种树':'点击金圈附近的浅海 · 长按可连续投石'
- if(chart)updateIsland();else{updateStory();relics()}
+ if(chart)updateIsland();else{updateStory();relics();if(mode==="story")FeatherPath.check()}
  if(typeof updateNature==='function')updateNature()
 }
 if(!endless)ui()

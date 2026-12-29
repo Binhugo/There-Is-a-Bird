@@ -53,6 +53,7 @@ function cleanMedals(obj){
  return records
 }
 function mergeCollection(data){
+ FeatherPath.importRecord(data.feathers)
  for(const [id,n]of Object.entries(cleanMedals(data.medals||{[mode]:data.score}))){
   const old=stamps[id]
   if(!old||n.stars>old.stars||n.stars===old.stars&&n.stones<old.stones)stamps[id]=n

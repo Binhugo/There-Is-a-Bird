@@ -57,7 +57,7 @@ function captureIsland(){
 function snapshot(){
  const data=captureIsland()
  data.fill=Array.from(data.fill)
- return JSON.stringify({...data,medals:stamps,atlas:discovered})
+ return JSON.stringify({...data,medals:stamps,atlas:discovered,feathers:FeatherPath.exportRecord()})
 }
 function save(){
  if(endless)return arch?.save()
@@ -76,11 +76,15 @@ ground.setAttribute('color',colors);waterGeo.setAttribute('level',new T.BufferAt
 waterGeo.setAttribute('dye',new T.BufferAttribute(new Float32Array(len*3),3))
 const pos=ground.attributes.position
 function hill(x,z,a,b,w,h){return exp(-(((x-a)/w)**2+((z-b)/h)**2))}
+function storyFloor(x,z){
+ let h=Math.fround(max(-.73,-.53+.14*sin(x*1.22+sin(z*2))+.09*cos(z*2+x*.6)+.055*sin(x*3+z*3)+.14*hill(x,z,.9,1,1.4,1.6)+.35*hill(x,z,3,-2,1.6,1.6)+.29*hill(x,z,-2,3,1.7,1.3)))
+ h=Math.fround(min(-.115,h)+1.48*hill(x,z,-3,-1,2.1,2.15)+.75*hill(x,z,-2,-2.8,1.7,1.3)+.36*hill(x,z,-1.7,.4,1,1))
+ h=Math.fround(h-.035*hill(x,z,.85,1,1.12,1.12))
+ return h
+}
 for(let i=0;i<len;i++){
  let x=pos.getX(i),z=pos.getZ(i)
- base[i]=max(-.73,-.53+.14*sin(x*1.22+sin(z*2))+.09*cos(z*2+x*.6)+.055*sin(x*3+z*3)+.14*hill(x,z,.9,1,1.4,1.6)+.35*hill(x,z,3,-2,1.6,1.6)+.29*hill(x,z,-2,3,1.7,1.3))
- base[i]=min(-.115,base[i])+1.48*hill(x,z,-3,-1,2.1,2.15)+.75*hill(x,z,-2,-2.8,1.7,1.3)+.36*hill(x,z,-1.7,.4,1,1)
- base[i]-=.035*hill(x,z,.85,1,1.12,1.12)
+ base[i]=storyFloor(x,z)
  if(chart&&x>-.84){let a=clamp((x+.84)/.71);base[i]=base[i]*(1-a)+offshore(x,z,base[i])*a}
  if(openShelf)openShelf[i]=base[i]
  if(hypot(x,z)>5.55)base[i]=-.6

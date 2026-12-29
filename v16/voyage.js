@@ -10,13 +10,13 @@ const tale=[
 ['潮生长堤','将海堤延伸至第六盏灯','潮水退去，石缝中留下贝壳。远处的灯火照亮一条通往深海的路。'],
 ['应龙归海','连通最后两盏海灯','云层深处传来雷声。海面下，一道金色的脊背沿着堤岸游动。'],
 ['山海相逢','东海长堤已成 · 自由建造','浪花越过长堤，落在精卫的赤足旁。她听见岸上的雏鸟在叫自己的名字。山海未尽，精卫不息。']]
-function pathLength(){
+function pathLength(sample=H){
  let n=0
  for(let j=0;j<route.length;j++){
  let [x,z]=route[j],ok=true
  for(let k=0;k<=10;k++){
  let t=j?k/10:0
- if(H(x-.32*t,z+.41*t)<.018){ok=false;break}
+ if(sample(x-.32*t,z+.41*t)<.018){ok=false;break}
  }
  if(!ok)break
  n++
@@ -31,10 +31,13 @@ function destination(){
  }
  return [x,z]
 }
+function storyStep(land,trees,lights){
+ return !land?0:trees<3?1:version<4?2:lights<3?2:lights<6?3:lights<8?4:5
+}
 function updateStory(){
  const before=stage
  reached=pathLength()
- stage=!hasLand?0:plants.length<3?1:version<4?2:reached<3?2:reached<6?3:reached<8?4:5
+ stage=storyStep(hasLand,plants.length,reached)
  if(free)stage=5;$('#watch').hidden=stage<4
  guide.visible=version>=4&&!free&&stage>=2&&stage<5
  if(guide.visible){
@@ -176,10 +179,13 @@ function createPearls(){
  pearls.push(root)
  })
 }
+function foundRelics(sample,forest){
+ return quests.map(([x,z],j)=>j===0?sample(x,z)>.025:j===1?forest.filter(([a,b])=>hypot(x-a,z-b)<.86).length>=2:sample(x,z)>.59)
+}
 function relics(){
  if(endless||chart||!ready||version<10||free||stage!==5)return
  const old=unlocked
- unlocked=quests.map(([x,z],j)=>j===0?H(x,z)>.025:j===1?plants.filter(([a,b])=>hypot(x-a,z-b)<.86).length>=2:H(x,z)>.59)
+ unlocked=foundRelics(H,plants)
  let count=unlocked.filter(Boolean).length
  let i=unlocked.findIndex(v=>!v)
  $('#title').textContent=count===3?'山海藏珍':'东海寻珍'

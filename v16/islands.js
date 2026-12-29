@@ -121,6 +121,7 @@ function updateIsland(){
   if(better){
    const previous=starSum()
    stamps[mode]={stars:r.stars,stones:drops};setLocal(profileKey,stamps)
+   if(chartId>=0)FeatherPath.check()
    if(ready&&chartId>=0){
     unlockedPlan=plans.find(p=>p[2]>previous&&p[2]<=starSum())
     if(unlockedPlan)freshPrize=unlockedPlan
@@ -158,6 +159,7 @@ function islandReport(win){
  [r.planted,'林荫','在新陆地种 '+chart.grove+' 棵'+(treeNames[chart.tree]||'任意树木')+'，已种 '+r.trees+' 棵']
  ].map(([ok,n,s])=>'<section class="'+(ok?'met':'')+'">'+(ok?'◆ ':'◇ ')+n+'　'+s+'</section>').join('')+'</div>'+
  '<p class="hint">完成主愿可通关，巧石与林荫各加一星。超过石数仍能继续。左下角「潮线」可标出参考堤线和当前水路。'+(best?'历史最佳 '+best.stars+' 星 · '+best.stones+' 石。':'')+'</p>'+
+ (chartId>=0?(win?FeatherPath.banner():FeatherPath.next(false)):'')+
  (win&&freshPrize?'<div class="gift">'+portrait(freshPrize[4])+'<span>已解锁 · '+freshPrize[0]+'<br><small>'+freshPrize[1]+'</small></span></div>':'')+
  '<p class="hint">'+(chartId>=0&&win?plansText()+'。可回纪事或自由造境中营造。':'')+'</p><p>'+(win?'<b class="medal">'+'★'.repeat(r.stars)+'☆'.repeat(3-r.stars)+'</b>':hint)+'</p><div class="actions">'+actions+'</div>')
 }
@@ -316,7 +318,7 @@ function openCharts(page=chartId>=6?1:0){
  let total=chartRecords().reduce((a,b)=>a+b,0)
  let html='<div class="modes">'+[['story','山海纪事','引导 · 筑堤与寻珍'],['free','自由造境','即刻造岛 · 任意撤销']].map(([id,n,s])=>'<button class="'+(id===mode?'on':'')+'" onclick="goMap(\''+id+'\')">'+badge(id==='story'?'book':'sprig')+'<span><b>'+n+'</b><small>'+s+'</small></span></button>').join('')+'</div>'
  html+=oceanCard()+trialCard()
- html+='<div class="isleTop"><h3>群岛试炼</h3><span>已收集 '+total+' / 36 星</span></div><div class="islePages"><button id="volume1" class="'+(!page?'on':'')+'" onclick="openCharts(0)">上卷 · 初渡</button><button id="volume2" class="'+(page?'on':'')+'" onclick="openCharts(1)">下卷 · 异闻</button></div><p class="prize">'+plansText()+' · 回到纪事或自由造境，点「营造」布置新岛</p><div class="mapGrid">'
+ html+='<div class="isleTop"><h3>群岛试炼</h3><span>已收集 '+total+' / 36 星</span></div><div class="islePages"><button id="volume1" class="'+(!page?'on':'')+'" onclick="openCharts(0)">上卷 · 初渡</button><button id="volume2" class="'+(page?'on':'')+'" onclick="openCharts(1)">下卷 · 异闻</button></div><p class="prize">'+plansText()+' · 回到纪事或自由造境，点「营造」布置新岛</p>'+FeatherPath.next(false)+'<div class="mapGrid">'
  charts.forEach((c,i)=>{
   if(floor(i/6)!==page)return
   let id='isle-'+(i+1),record=stamps[id]

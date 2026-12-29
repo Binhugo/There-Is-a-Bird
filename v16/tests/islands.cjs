@@ -43,6 +43,7 @@ run(async({p,ev,shot,open,assert})=>{
   },answer)
   console.log(j,res)
   assert.equal(res[0],3)
+  assert.deepEqual(await ev(()=>[FeatherPath.count(Wardrobe.current()),Wardrobe.current().seals,FeatherPath.exportRecord().wishes]),[[1,2,4,4,4,5,5,6,6,7,7,7][j-1],0,0])
   assert.equal(await ev(()=>freshPrize?.[2]),3*j)
   if(j===12){await ev(()=>islandReport(true));await shot('龙坛解锁');await ev(()=>panel.close())}
   if(j===6){await ev(()=>islandReport(true));await shot('星台解锁');await ev(()=>panel.close())}

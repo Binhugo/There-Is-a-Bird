@@ -28,8 +28,11 @@ const Guild=(()=>{
  const valid=(v,n=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0&&v<=n
  const requireValid=v=>{if(!v)throw Error('海盟或同行记录无效')}
  const marks=s=>max(s.seals,s.outfits?.marks||0)
- const unlock=(s,j)=>marks(s)>=friends[j][3]
- const dress=(s,k)=>k===5?s.yard.charts===127||!!s.outfits?.star:marks(s)>=styles[k][4]
+ // Keep earned appearances independent of trade currency and shipyard progress.
+ const codes={p2:1,w2:2,p3:4,w3:8,p4:16,w4:32,w5:64}
+ const unlockedByPlay=(s,key)=>!!(s.outfits?.prizes&codes[key])
+ const unlock=(s,j)=>marks(s)>=friends[j][3]||unlockedByPlay(s,'p'+j)
+ const dress=(s,k)=>unlockedByPlay(s,'w'+k)||(k===5?s.yard.charts===127||!!s.outfits?.star:marks(s)>=styles[k][4])
  function load(d,tiles,cycles){
   const s=newBook()
   if(d===undefined)return s
@@ -43,7 +46,8 @@ const Guild=(()=>{
   }
   if(d.outfits!==undefined){
    requireValid(valid(d.outfits?.marks,20)&&typeof d.outfits.star==='boolean')
-   s.outfits={marks:d.outfits.marks,star:d.outfits.star}
+   requireValid(valid(d.outfits.prizes??0,127))
+   s.outfits={marks:d.outfits.marks,star:d.outfits.star,prizes:d.outfits.prizes??0}
   }
   requireValid(s.friend<friends.length&&unlock(s,s.friend)&&s.wear.every(k=>dress(s,k)))
   requireValid(s.swift<=s.completed&&s.streak<=s.swift&&s.completed===s.counts.reduce((a,b)=>a+b,0))
@@ -154,5 +158,5 @@ const Guild=(()=>{
   if(!valid(j,4)||!unlock(s,j)||!Array.isArray(wear)||wear.length!==3||!wear.every(k=>valid(k,styles.length-1)&&dress(s,k)))return false
   s.friend=j;s.wear=wear.slice();return true
  }
- return {marks,policies,ships,friends,styles,ranks,missions,newBook,load,changePolicy,festival,hold,terms,current,accept,landed,bond,tide,equip,perk,tier,rank,unlock,dress,weather,windNames,wind}
+ return {codes,marks,policies,ships,friends,styles,ranks,missions,newBook,load,changePolicy,festival,hold,terms,current,accept,landed,bond,tide,equip,perk,tier,rank,unlock,dress,weather,windNames,wind}
 })()

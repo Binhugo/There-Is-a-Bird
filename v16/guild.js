@@ -169,26 +169,28 @@ function boonText(s,j){
 }
 function wardrobePage(s){
   return `<div class="wardrobe"><div class="dressTop"><h3>精卫试衣间</h3>
-    <button id="findSeals">${sealMark()} ${endless?s.seals+" 羽印 · 接海契":"如何解锁"}　›</button></div>
+    <button id="findSeals">${sealMark()} 解锁进度　${FeatherPath.count(s)} / 7　›</button></div>
    <div class="dressingGrid">
     <div class="mirror">${viewingWindow('精卫　·　拖动旋转')}<div class="poseBar"><button id="jointPose" class="on">同行</button><button id="petPose">看伙伴</button><button id="glidePose">展翼</button></div>
      <div id="bondCard"></div></div>
     <div class="wardrobeOptions"><div class="dressHeading"><b>选择伙伴</b><small>未解锁也能试看</small></div>
-    <div class="petPicks">${Guild.friends.map(([n,t,info,m],i)=>`<button data-pet="${i}" title="${info}">${portrait(i?'spirit'+i:'sparrow')}<span>${n}</span><small>${Guild.unlock(s,i)?['初识','相知','相守','同心'][Guild.tier(s.bonds[i])-1]:m+' 印'}</small></button>`).join('')}</div>
+    <div class="petPicks">${Guild.friends.map(([n,t,info,m],i)=>`<button data-pet="${i}" title="${info}">${portrait(i?'spirit'+i:'sparrow')}<span>${n}</span><small>${Guild.unlock(s,i)?['初识','相知','相守','同心'][Guild.tier(s.bonds[i])-1]:'未解锁'}</small></button>`).join('')}</div>
     <div class="dressHeading"><b>精卫羽饰</b><small>点整套或分开搭配</small></div>
-    <div class="outfitLines">${['套装','头饰','胸饰','尾饰'].map((n,j)=>`<div><label>${n}</label>${Guild.styles.map((row,i)=>`<button data-fit="${j},${i}" title="${row[j]}${Guild.dress(s,i)?'':i===5?' · 集齐七海航印':' · 需 '+row[4]+' 羽印'}">${!j?`<i style="--stone:${['#28556a','#c64a31','#259d91','#869ccb','#d89726','#985fb7'][i]}"></i>`:''}<span>${row[j]}</span>${!j&&!Guild.dress(s,i)?`<small>${i===5?'七海':row[4]+' 印'}</small>`:''}</button>`).join('')}</div>`).join('')}</div>
+    <div class="outfitLines">${['套装','头饰','胸饰','尾饰'].map((n,j)=>`<div><label>${n}</label>${Guild.styles.map((row,i)=>`<button data-fit="${j},${i}" title="${row[j]}${Guild.dress(s,i)?'':' · '+FeatherPath.hint(FeatherPath.find('w'+i),s)}">${!j?`<i style="--stone:${['#28556a','#c64a31','#259d91','#869ccb','#d89726','#985fb7'][i]}"></i>`:''}<span>${row[j]}</span>${!j&&!Guild.dress(s,i)?`<small>可试穿</small>`:''}</button>`).join('')}</div>`).join('')}</div>
+    <div id="fitRoutes" hidden></div>
     <div class="fitFoot"><span id="outfitTip" role="status"></span><button id="resetFit">还原</button><button id="equip" class="on">携伴出发</button></div>
     </div></div>
-    <details class="bondInfo"><summary>结缘与解锁</summary><p>精卫一次可带一位伙伴。确认后所有模式共用外观与随行选择。无尽海域与双港试航中，随行每潮增加 1 点羁绊，百鸟苑每阶再加 1 点，群岛最多额外 3 点。完成海契每枚羽印再加 3 点。累计 10、35、90 点时，伙伴能力升阶。</p><p>海契交付后自动获得羽印。1 枚结识沧海鲲，5 枚结识青鸾，12 枚结识九尾狐。累积 2、8、20 枚可依次穿戴碧潮、霜月、朝阳。用金翎宝船集齐七海航印可解锁星海套装。双港试航和正式无尽分别记录羽印和羁绊，解锁按较高进度共享。其他模式可以携伴飞行，不改变关卡分数。</p></details>
+    <details class="bondInfo"><summary>结缘与解锁</summary><p>精卫一次可带一位伙伴。确认后所有模式共用外观与随行选择。无尽海域与双港试航中，随行每潮增加 1 点羁绊，百鸟苑每阶再加 1 点，群岛最多额外 3 点。完成海契每枚羽印再加 3 点。累计 10、35、90 点时，伙伴能力升阶。</p><p>主线完成心愿、终章寻珍、群岛试炼和海上贸易都能解锁新伙伴和羽饰。点「解锁进度」查看每一项的条件，任选一种完成即可。已解锁内容不会因重试或撤销而消失。</p></details>
    </div>`
  }
-function wireWardrobe(s){
-  const details=panel.querySelector(".bondInfo")
-  $("#findSeals").onclick=()=>{
-   if(endless)return arch.market(arch.origin,4)
-   details.open=true;details.scrollIntoView({block:"nearest"})
+function wireWardrobe(s,preview,previous){
+  const draft=previous||{friend:s.friend,wear:s.wear.slice(),focus:false,flying:false}
+  if(preview){
+   draft.focus=false
+   if(preview.pet)draft.friend=preview.index
+   else draft.wear.fill(preview.index)
   }
-  const draft={friend:s.friend,wear:s.wear.slice(),focus:false,flying:false}
+  $('#findSeals').onclick=()=>unlockBook(s,draft)
   const refresh=()=>{
    const j=draft.friend,[n,title]=Guild.friends[j],xp=s.bonds[j],grade=Guild.tier(xp),next=[10,35,90,90][grade-1]
    for(const el of panel.querySelectorAll('[data-pet]')){
@@ -200,10 +202,13 @@ function wireWardrobe(s){
     const selected=k?draft.wear[k-1]===v:draft.wear.every(i=>i===v)
     el.classList.toggle('selected',selected);el.setAttribute('aria-pressed',selected)
    }
-   const need=max(Guild.friends[j][3],...draft.wear.map(k=>Guild.styles[k][4]))
-   const mystic=draft.wear.includes(5)&&!Guild.dress(s,5)
-   $('#outfitTip').textContent=mystic?'试看 · 需集齐七海航印':need>Guild.marks(s)?'试看 · 还需 '+(need-Guild.marks(s))+' 枚羽印':'保存后所有模式可见'
-   $('#equip').disabled=mystic||need>Guild.marks(s)
+   const locked=FeatherPath.locked(draft,s)
+   const routes=$('#fitRoutes')
+   routes.hidden=!locked.length
+   routes.innerHTML=locked.map(r=>'<button data-need="'+r.code+'">'+FeatherPath.hint(r,s)+'　›</button>').join('')
+   for(const el of routes.querySelectorAll('button'))el.onclick=()=>unlockBook(s,draft,el.dataset.need)
+   $('#outfitTip').textContent=locked.length?'正在试穿 · 任选一种方式解锁':'保存后所有模式可见'
+   $('#equip').disabled=!!locked.length
    $('#jointPose').classList.toggle('on',!draft.focus&&!draft.flying)
    $('#petPose').classList.toggle('on',draft.focus)
    $('#glidePose').classList.toggle('on',draft.flying)
