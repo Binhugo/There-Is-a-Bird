@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>有鸟焉 · There Is a Bird | V1.5 风帆列岛</title>
+<link rel="stylesheet" href="sea.css">
+<link rel="stylesheet" href="harbor.css">
+</head>
+<body>
+<canvas id="seaCanvas" aria-label="发鸠山与东海，点击投放，拖动旋转"></canvas>
+<svg id="boundary"><polygon id="shape" fill-rule="evenodd"/></svg>
+<div id="seaEdges"></div>
+<div id="gainLayer" aria-hidden="true"></div>
+<div id="pins" aria-hidden="true"></div>
+<div id="boot">正在唤醒山海…</div>
+<script>setTimeout(()=>{let el=document.getElementById('boot');if(el)el.textContent='山海未能载入，请用打开了硬件加速的 Chrome 或 Edge 重试。'},12000)</script>
+<header><b class="seal">山海</b><div><h1>有鸟焉</h1><small>There Is a Bird <span>· V1.5</span></small></div></header>
+<div id="clock" class="glass"><button id="skyButton" title="切换时辰与季节"><i data-i="sun"></i><span id="day">春 · 清晨</span></button><button id="pause" aria-label="暂停" title="暂停或继续（空格）"><i data-i="pause"></i></button><button id="speed" title="建造速度 1× / 2× / 4×">1×</button></div>
+<nav>
+<button id="worldLink" class="glass" title="无尽海域"><i></i>无尽</button>
+<button id="chart" class="glass"><i data-i="chart"></i>海图</button>
+<button id="book" class="glass"><i data-i="book"></i>山海册</button>
+<button class="glass icon" id="sound" title="开启音效" aria-label="开启音效"><i data-i="mute"></i></button>
+<button class="glass icon" id="help" title="玩法、存档与设置" aria-label="玩法、存档与设置"><i data-i="settings"></i></button>
+</nav>
+<aside class="paper">
+<div class="topline"><small id="chapter"></small><i id="sigil" data-i="sprig"></i></div>
+<strong id="title"></strong><div id="goal"></div>
+<progress value="0" aria-label="当前目标进度"></progress>
+<div id="stats"></div>
+<button id="surgeView" hidden>查看落潮</button>
+<div id="stars" hidden></div>
+<div id="route" hidden></div>
+<button id="questDetail" hidden>了解目标</button>
+<button id="quickHarbor" hidden><i></i>双港试航 <span>›</span></button>
+</aside>
+<div id="voyageHUD" hidden>
+ <button id="tradeDesk" class="glass" title="岛屿经营与航线"><i></i><span>航运</span><em hidden></em></button>
+ <button id="expand" class="glass" title="查看世界与开辟新海域"><i></i><span>开海</span></button>
+ <button id="supplies" class="glass" title="潮汐产出与委托"><i></i><b id="shellCount"></b><i></i><b id="woodCount"></b><span id="nextIncome"></span></button>
+ <button id="vaultFlag" hidden></button>
+</div>
+<div id="note" role="status"></div>
+<div id="meter" hidden></div>
+<div id="hover" hidden></div>
+<div id="bottom">
+<div id="tray" class="glass" hidden></div>
+<div id="tip"></div>
+<footer class="paper">
+<button id="rock" class="tool on" title="石材 · 再点可选择"><i data-i="rock"></i><span>石子</span><em></em></button>
+<button id="twig" class="tool" title="树木 · 再点可选择"><i data-i="twig"></i><span>树枝</span><em></em></button>
+<span class="divider"></span>
+<button id="auto" title="拖动圈选海面，或点击单个落点"><i data-i="lasso"></i><span>连续填海</span></button>
+<button id="blessing" hidden><i data-i="feather"></i><span>春风</span></button>
+</footer></div>
+<div id="extras" class="glass"><button id="focus" title="跟随精卫"><i data-i="bird"></i>观鸟</button><button id="watch" hidden title="跟随应龙">观龙</button><button id="build" title="岛上营造"><i data-i="hut"></i>营造</button><button id="trace" hidden title="标出一条参考堤线和出海水路">潮线</button><button hidden id="undo" title="撤销一步（Ctrl + Z）"><i data-i="undo"></i>撤销</button></div>
+<div id="view" class="glass"><button id="plan" title="俯视规划">俯视</button><button id="lens" title="取景与保存图片" aria-label="取景"><i data-i="camera"></i></button><button id="minus" title="缩小">−</button><button id="home" title="回到全景" aria-label="回到全景"><i data-i="home"></i></button><button id="plus" title="放大">+</button></div>
+<div id="filmbar" class="paper"><b>山海回望</b><button id="go">暂停</button><input id="timeline" type="range" min="0" value="0" aria-label="造岛进度"><span id="elapsed"></span><button id="quit">退出</button></div>
+<div id="flightDirector" class="glass" hidden>
+ <div><button id="takeSea">实景</button><button id="takeBird">精卫</button><button id="takeDragon">应龙</button></div>
+ <div id="actTools" hidden><button id="actFreeze">定格</button><button id="actSlow">慢放</button><input type="range" id="actScrub" min="0" max="1000" value="0" aria-label="动作进度"><span id="actName"></span></div>
+</div>
+<div id="lensbar" class="glass" hidden><button id="lightChange">时辰</button><button id="seasonChange">季节</button><button id="savePhoto" class="on">保存风景</button><button id="leaveLens">返回</button></div>
+<dialog id="manual" class="paper">
+<div class="dialogHead"><h2>山海手记</h2><button id="dismiss" aria-label="关闭">×</button></div>
+<div class="manualbody">
+<h3>第一颗石子</h3>
+<p>点击金圈投石。浅海容易填，深海需要多几趟。纪事、无尽和试炼可依次点选至多 12 个待投点，途中可以换材料。点「撤回末次」取消最后一个排队点，按 Esc 清空排队。点「连续填海」后，可点同一处连投，也可按住左键或手指围出海域，松手自动开工。落点在圈内，泥沙会向周围散开。按 Esc 结束连投，正在飞的那一趟会照常完成。</p>
+<h3>从礁石到树林</h3>
+<p>露出新岛后，切换到树枝种树。再次点已选中的工具可换石材、树种。树种不下时可多投一颗石子。山海纪事中种满三棵树会引来伙伴。</p>
+<h3>无尽海域</h3>
+<p>投石得潮贝，种树得灵木。开局就有足够的资源开辟第一片邻海。点「开海」选择相邻海域，或点海面边缘的加号。沿着边界画圈，海堤可以接到隔壁海域。左键拖动移图，右键旋转。在「航簿」可搜索或收藏远方的港口。</p>
+<p>点资源栏查看委托和每潮产出。投石积攒龙息，唤应龙可增强三次投石。收集三枚海印，在驻地种指定树、建造两件景物，三愿圆满后可造本地奇观。在「山海册」查看「七海长卷」。三愿圆满并建好奇观或商埠后，进入「万里灯路」，从发鸠山开始向相邻海域点灯，解锁新的羽光。</p>
+<p>点「营造」建工坊。用「飞虹栈桥」依次点选两岸，起点海域有渔灯埠和另一种工坊就能开商埠。点「布局管理」再点建筑可升级或搬迁，点树木可移栽或换树种。</p>
+<h3>风帆列岛 · 双港试航</h3>
+<p>打开「海图」选择「双港试航」可从两座已通航的岛开始。试航有独立存档，和正式无尽互不覆盖。每片已开海域单独经营，岛上库存可以在「航运」查看。开两埠后能在「航线」里新建航路。选好去程与返程货物，抵达后卖货换贝或入仓供商单和居民使用。</p>
+<p>石子筑基可增加货栈的仓位，海沙浅水铺得宽，适合晒盐，玄石深水成陆快，适合烧瓷。邻近碧桃和青松可分别提升织锦坊和茶寮产量。三种材料的产地加成按建筑中心的地表判断。</p>
+<p>每 30 秒一潮，每 4 潮市价轮换。每两户人家让已有产业多产 1 箱。若船队取走了商单或进阶需要的货物，去「商单」打开优先留货。泊位不足时可建船坞。船只会检查航道，填海时记得留出水路。遇到阻塞可搬迁渔灯埠、调整栈桥或开拓相邻海域。</p>
+<h3>换一张海图</h3>
+<p>从右上角「海图」进入群岛试炼，或在自由造境中随心造岛。各地图独立保存。试炼中石数只影响评星，随时可撤销或重试。点「潮线」可以查看参考堤线，金点还缺石，绿点已成陆，蓝点是当前通往外海的水路。</p>
+<h3>营造家园</h3>
+<p>回到山海纪事或自由造境，点「营造」选择景物，点击新岛的平地放置。景物正面朝向当前镜头，可随时收起。十二张固定海图每集齐三颗星，就能解锁一件新景物。</p>
+<h3>看山海</h3>
+<p>拖动旋转，滚轮缩放。连续填海时可右键拖动。触屏可双指缩放。空格暂停，数字 1、2 切换工具，按 F 取景。右下角的俯视适合规划落点，亮点表示预计新增陆地。按住 Shift 拖动可平移。倍速只改变搬运和造地速度。</p>
+<p>取景时选择「精卫」或「应龙」，可慢放、拖动时间轴、按空格定格动作。点「实景」回到原来的进度。无尽和自由造境开局即可观龙。</p>
+<div class="actions"><button id="quality">画质 · 精细</button><button id="motion">动态效果</button><button id="reset">重开当前地图</button></div>
+<p class="hint">浏览器会在本机保存进度。移动游戏文件、更换浏览器或更新版本前，请先在山海册导出进度。</p>
+</div></dialog>
+<dialog id="panel" class="paper"></dialog>
+<script src="three.min.js"></script>
+<script>const version=15</script>
+<script src="interface.js"></script>
+<script src="storage.js"></script>
+<script src="maps.js"></script>
+<script src="frontier.js"></script><script src="trade.js"></script>
+<script src="tide-store.js"></script>
+<script src="world.js"></script>
+<script src="landscape.js"></script>
+<script src="sky.js"></script>
+<script src="plumage.js"></script><script src="brocade.js"></script>
+<script src="bird.js"></script>
+<script src="auspice.js"></script><script src="dragon.js"></script>
+<script src="area.js"></script>
+<script src="voyage.js"></script>
+<script src="journey.js"></script>
+<script src="islands.js"></script>
+<script src="living.js"></script>
+<script src="studio.js"></script>
+<script src="input.js"></script><script src="portraits.js"></script><script src="library.js"></script><script src="survey.js"></script><script src="craft.js"></script><script src="town.js"></script><script src="pavilions.js"></script><script src="bloom.js"></script><script src="province.js"></script><script src="horizon.js"></script><script src="ocean-ui.js"></script><script src="crossings.js"></script><script src="wonders.js"></script><script src="ports.js"></script><script src="beacons.js"></script><script src="director.js"></script><script src="fleet.js"></script><script src="exchange.js"></script><script src="chartwork.js"></script><script src="game.js"></script>
+</body></html>

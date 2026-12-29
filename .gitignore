@@ -1,0 +1,10 @@
+# Local play and browser test outputs
+/有鸟焉-V*.html
+/v*/screens/
+/v*/tests/离线试玩 */
+**/node_modules/
+*.log
+*.json
+*.local
+.DS_Store
+Thumbs.db

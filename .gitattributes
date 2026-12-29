@@ -1,0 +1,3 @@
+# Preserve the exact UTF-8 bytes used by the offline bundler.
+* -text
+*.zip binary
