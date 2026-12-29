@@ -24,7 +24,7 @@
 <button id="worldLink" class="glass" title="无尽海域"><i></i>无尽</button>
 <button id="chart" class="glass"><i data-i="chart"></i>海图</button>
 <button id="book" class="glass"><i data-i="book"></i>山海册</button>
-<button class="glass icon" id="sound" title="开启音效" aria-label="开启音效"><i data-i="mute"></i></button>
+<button class="glass icon" id="sound" title="音乐与音效" aria-label="音乐与音效" aria-haspopup="dialog"><i data-i="sound"></i></button>
 <button class="glass icon" id="help" title="玩法、存档与设置" aria-label="玩法、存档与设置"><i data-i="settings"></i></button>
 </nav>
 <aside class="paper">
@@ -96,6 +96,17 @@
 <div class="actions"><button id="quality">画质 · 精细</button><button id="motion">动态效果</button><button id="reset">重开当前地图</button></div>
 <p class="hint">浏览器会在本机保存进度。移动游戏文件、更换浏览器或更新版本前，请先在山海册导出进度。</p>
 </div></dialog>
+<dialog class="paper" id="musicBox" aria-labelledby="soundHeading">
+ <div class="dialogHead"><div><small>有鸟焉　·　原声</small><h2 id="soundHeading">东海听音</h2></div><button id="closeMusic" aria-label="关闭">×</button></div>
+ <div class="content">
+  <div id="playingNow" role="status"></div>
+  <div class="volumeLine"><button id="musicToggle">音乐已开</button><input id="musicVolume" type="range" min="0" max="100" step="1" aria-label="音乐音量"><output id="musicValue"></output></div>
+  <div class="volumeLine"><button id="effectToggle">音效已关</button><input id="fxVolume" type="range" min="0" max="100" step="1" aria-label="音效音量"><output id="fxValue"></output></div>
+  <button data-score="-1" id="scoreAuto">跟随场景　·　自动切换</button>
+  <div id="scoreList"></div>
+  <p class="hint">选一首可以单曲循环。想恢复自动配乐，点「跟随场景」。声音设置会保存在当前浏览器。</p>
+ </div>
+</dialog>
 <dialog id="panel" class="paper"></dialog>
 <script src="three.min.js"></script>
 <script>const version=16</script>
@@ -116,5 +127,5 @@
 <script src="islands.js"></script>
 <script src="living.js"></script>
 <script src="studio.js"></script>
-<script src="input.js"></script><script src="portraits.js"></script><script src="library.js"></script><script src="survey.js"></script><script src="craft.js"></script><script src="town.js"></script><script src="terraces.js"></script><script src="pavilions.js"></script><script src="bloom.js"></script><script src="province.js"></script><script src="horizon.js"></script><script src="ocean-ui.js"></script><script src="crossings.js"></script><script src="wonders.js"></script><script src="ports.js"></script><script src="beacons.js"></script><script src="director.js"></script><script src="fleet.js"></script><script src="exchange.js"></script><script src="chartwork.js"></script><script src="finery.js"></script><script src="guild.js"></script><script src="prizes.js"></script><script src="wardrobe.js"></script><script src="game.js"></script>
+<script src="input.js"></script><script src="portraits.js"></script><script src="library.js"></script><script src="survey.js"></script><script src="craft.js"></script><script src="town.js"></script><script src="terraces.js"></script><script src="pavilions.js"></script><script src="bloom.js"></script><script src="province.js"></script><script src="horizon.js"></script><script src="ocean-ui.js"></script><script src="crossings.js"></script><script src="wonders.js"></script><script src="ports.js"></script><script src="beacons.js"></script><script src="director.js"></script><script src="fleet.js"></script><script src="exchange.js"></script><script src="chartwork.js"></script><script src="finery.js"></script><script src="guild.js"></script><script src="prizes.js"></script><script src="wardrobe.js"></script><script src="score.js"></script><script src="song-1.js"></script><script src="song-2.js"></script><script src="song-3.js"></script><script src="song-4.js"></script><script src="song-5.js"></script><script src="game.js"></script>
 </body></html>

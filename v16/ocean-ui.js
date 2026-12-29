@@ -155,7 +155,7 @@ Object.assign(Archipelago.prototype,{
  summon(){
   if(mound||phase==='drop')return notice('稍等这一颗石子落稳')
   if(!this.world.summon())return
-  this.waveAt=time;this.refresh();this.save();tone(240,.59,.044,510)
+  Score.cue(2,18);this.waveAt=time;this.refresh();this.save();tone(240,.59,.044,510)
  },
  showDragonRain(){
   let t=time-this.waveAt
@@ -435,7 +435,7 @@ Object.assign(Archipelago.prototype,{
      this.save()
     }
     if(isHere)panel.close()
-    else this.setHome(x,z)
+    else {this.setHome(x,z);Score.cue(3,25)}
    }
   }
   function roundPx(v){return Math.round(v)}

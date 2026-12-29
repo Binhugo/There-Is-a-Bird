@@ -295,7 +295,7 @@ Object.assign(Archipelago.prototype,{
   if(t){
    $('#giveFrom').onchange=ev=>this.shipyard(e.get(ev.target.value))
    $('#giveGoods').onclick=()=>{if(Treasure.donate(e,q))done()}
-   $('#finishYard').onclick=()=>{if(Treasure.finish(e,q)){tone(683,.41,.04,1173);done()}}
+   $('#finishYard').onclick=()=>{if(Treasure.finish(e,q)){Score.cue(2,20);tone(683,.41,.04,1173);done()}}
   }
   $('#yardBack').onclick=()=>this.market(q,4);$('#yardFleet').onclick=()=>this.market(q,1);$('#yardWear').onclick=openWardrobe
   Atelier.ship($('#modelOrbit'))

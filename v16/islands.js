@@ -129,7 +129,7 @@ function updateIsland(){
   }
   if(ready&&before&&!before.main){
    continuous(false);order=null;clearWaiting();held=null
-   autoAward=true
+   autoAward=true;Score.cue(2,20)
   }else if(ready&&before&&before.stars<r.stars)notice(unlockedPlan?'新景物 · '+unlockedPlan[0]+'已解锁，可回岛营造':chart.name+' · '+'★'.repeat(r.stars))
  }
 }
@@ -259,7 +259,7 @@ function goMap(place){
  if(place===mode){panel.close();return}
  location.hash=place
 }
-addEventListener('hashchange',async()=>{if(location.hash.slice(1)!==requested){await save();location.reload()}})
+addEventListener('hashchange',async()=>{if(location.hash.slice(1)!==requested){await Promise.all([save(),Score.leave()]);location.reload()}})
 function restartMap(){
  if(confirm('清空本张海图的建造进度重新开始？最佳成绩会保留。')){
   try{localStorage.removeItem(key);location.reload()}catch{notice('存储不可用')}

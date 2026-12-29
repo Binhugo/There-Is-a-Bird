@@ -2,11 +2,11 @@ const canvas=$('canvas'),ray=new T.Raycaster(),plane=new T.Plane(V(0,1,0),0),tar
 let watch=false,zoom=1,yaw=0,pitch=.63,follow=false,paused=false,auto=false,twig=false,time=0,last=0,held=null,order=null,job=null,phase='idle',timer=0,beat=0,sound,muted=true,toast,hasLand=false
 function notice(s){$('#note').textContent=s;$('#note').style.opacity=1;clearTimeout(toast);toast=setTimeout(()=>$('#note').style.opacity=0,2400)}
 function tone(h,d=.16,vol=.045,end=h){
- if(!sound||muted)return
+ if(!sound||muted||sound.state!=='running'||document.hidden)return
+ vol*=Score.fxVolume()
  const o=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime
  o.frequency.value=h;o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(sound.destination);o.start();o.stop(t+d)
 }
-$('#sound').onclick=()=>{sound??=new AudioContext();sound.resume();muted=!muted;$('#sound i').innerHTML=icon(muted?'mute':'sound');$('#sound').title=muted?'开启音效':'关闭音效';$('#sound').setAttribute('aria-label',$('#sound').title);tone(1340,.22,.038,2210)}
 function pause(){paused=!paused;$('#pause i').innerHTML=icon(paused?'play':'pause');$('#pause').title=paused?'继续':'暂停';$('#pause').setAttribute('aria-label',$('#pause').title)}
 $('#pause').onclick=pause
 $('#help').onclick=()=>$('dialog').showModal();$('#dismiss').onclick=()=>$('dialog').close()
@@ -273,6 +273,7 @@ async function launch(){
  else setupLots()
  await Wardrobe.init()
  $('#wardrobe').onclick=openWardrobe
+ skyTime();Score.init()
  document.getElementById('boot').remove()
  requestAnimationFrame(frame)
 }

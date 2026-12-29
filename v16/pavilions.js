@@ -193,7 +193,7 @@ function placeLot(x,z){
   const msg=lotTest(x,z);if(msg)return notice(msg)
   let rot=yaw%tau
   lots.push([x,z,building,rot]);addEvent(x,z,-1,building,rot)
-  notice('已安放'+plans[building][0]);tone(740,.19,.04,1410)
+  Score.cue(1,14);notice('已安放'+plans[building][0]);tone(740,.19,.04,1410)
  }
  displayLots(lots);material(false);save()
 }

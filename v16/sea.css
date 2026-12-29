@@ -494,3 +494,21 @@ body:has(#lensbar[hidden]) #flightDirector{display:none}
 .gleamChoices .livery{display:flex;gap:6px;align-items:center}
 .gleamChoices .livery i{display:inline-block;border-radius:80% 5% 80% 5%;width:12px;height:16px;border:1px solid #c6af79;transform:rotate(16deg)}
 
+
+/* Sound and automatic score */
+#musicBox{width:min(420px,94vw)}
+#musicBox .content{padding-block:12px}
+#musicBox button{border-radius:12px}
+#playingNow{font:700 18px var(--kai);color:#884025;margin-bottom:14px}
+.volumeLine{display:grid;grid-template-columns:auto minmax(0,1fr) 40px;gap:10px;align-items:center;margin:9px 0}
+.volumeLine input{accent-color:#256956;min-width:0;width:100%;touch-action:pan-y;cursor:pointer}
+.volumeLine output{font:14px Georgia;text-align:right}
+#musicBox [aria-pressed=true]{background:#1a615a;color:#fff6d7}
+#musicBox .volumeLine button{padding:5px 10px;min-height:34px;font-size:13px}
+#scoreAuto,#scoreList button{width:100%;padding:8px 13px;min-height:38px;font-size:14px}
+#scoreAuto{margin:18px 0 8px}
+#scoreList{display:grid;gap:4px}
+#scoreList button{background:#f2ecda;justify-content:space-between}
+#scoreList button small{font-size:12px}
+#scoreList button.sounding span:before{content:"♫　";color:#c98330}
+#musicBox p.hint{margin:12px 0 4px;font-size:12px;line-height:1.5}
