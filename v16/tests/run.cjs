@@ -2,7 +2,7 @@ const {spawnSync}=require('node:child_process')
 const {join}=require('node:path')
 const cases=['test','qa','extra','migration-test','islands','actions','rewards','mobile','collection','layout','balance',
  'realm','offline','ocean','objectives','bridges','wonders','navigation','gardener','load','saves','motion','director','coasts','seams','campaign','screensizes','commerce','convoy','materials','old-sea','harbor','tutorial','voyage-camera','harbor-layout','prosperity','endurance',
- 'charters','old-trade','finery','guild-ui','shipwright','touch-wardrobe','wardrobe','prizes','score','autoplay','prologue','chapters','bird-rig','flight-clearance','feather','yandi','follow']
+ 'charters','old-trade','finery','guild-ui','shipwright','touch-wardrobe','wardrobe','prizes','score','autoplay','prologue','chapters','bird-rig','flight-clearance','feather','yandi','follow','xuanling','orbit','atelier-orbit']
 let failed=[]
 for(const t of cases){
  console.log('\n--- '+t+' ---')

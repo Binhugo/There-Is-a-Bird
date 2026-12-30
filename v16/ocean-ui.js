@@ -89,7 +89,7 @@ Object.assign(Archipelago.prototype,{
   b.title='每次投石蓄积龙息，唤龙可使三次投石更强更广'
   b.classList.toggle('charged',!b.disabled)
   $('#blessing span').textContent=m.wind?'龙雨 '+m.wind:b.disabled?'龙息 '+m.breath+'/'+w.dragonCost():'唤应龙'
-  const msg=building===-4?'移栽 · 在新陆地选择位置':building===-3?'在本区新岸建造'+OR.wonders[d.i][0]:building===-2?this.bridgeLabel():building===-1?'点建筑、桥或树木，管理布局':building!==null?'安放'+plans[building][0]+' · 点击填出的陆地':twig?'在新岸上植树得到灵木':q.drops===0?'点击金色海印，填出新岛 · 用潮贝和灵木开海':m.grove===0?'种树得灵木 · 点击「开海」向邻海拓展':m.wind?'应龙行雨 · 下 '+m.wind+' 颗石子加强':'拖动平移，右键旋转 · 点海边 + 扩展海域'
+  const msg=building===-4?'移栽 · 在新陆地选择位置':building===-3?'在本区新岸建造'+OR.wonders[d.i][0]:building===-2?this.bridgeLabel():building===-1?'点建筑、桥或树木，管理布局':building!==null?'安放'+plans[building][0]+' · 点击填出的陆地':twig?'在新岸上植树得到灵木':q.drops===0?'点击金色海印，填出新岛 · 用潮贝和灵木开海':m.grove===0?'种树得灵木 · 点击「开海」向邻海拓展':m.wind?'应龙行雨 · 下 '+m.wind+' 颗石子加强':'左键平移，右键绕指针旋转 · 点海边 + 扩展海域'
   $('#tip').textContent=msg
   this.drawIncome()
   if(this.world.messages.length){notice(this.world.messages.at(-1));this.world.messages.length=0}
@@ -491,7 +491,7 @@ Object.assign(Archipelago.prototype,{
    '<button class="discover" onclick="openWardrobe()">'+badge('bird')+'百鸟同行　伙伴与精卫羽饰　›</button>'+
    '<button class="discover" onclick="arch.market(arch.origin,4)">'+badge('feather')+'海盟　接取海契与羽印　›</button>'+
    this.lampCard()+'<button class="discover" onclick="showAtlas()">'+badge('leaf')+'生灵图鉴　'+seenCount()+' / '+bestiary.length+'　›</button>'+
-   '<details open><summary>如何开海</summary><section>每次有效投石都可得潮贝，露出新岸越多，所得越多。种树可得灵木。每 30 秒会获得潮汐补给，渔灯埠和木作坊能提高产量。<br>点击「开海」选择已知海域旁的加号。新旧海域直接拼接，可以跨界修堤。拖动地图查看远方，点击已有海域即可移驻。「航簿」支持收藏与搜索，选择海域还能为它起名。拖动海面平移，右键旋转或双指缩放。</section></details>'+
+   '<details open><summary>如何开海</summary><section>每次有效投石都可得潮贝，露出新岸越多，所得越多。种树可得灵木。每 30 秒会获得潮汐补给，渔灯埠和木作坊能提高产量。<br>点击「开海」选择已知海域旁的加号。新旧海域直接拼接，可以跨界修堤。拖动地图查看远方，点击已有海域即可移驻。「航簿」支持收藏与搜索，选择海域还能为它起名。左键拖动平移。指向想看的位置，右键拖动绕此处旋转，滚轮缩放。触屏可用双指缩放和旋转。</section></details>'+
    '<details><summary>双港通商与用地</summary><section>在不同海域填出新岸，各建一个渔灯埠。点「航运」安排来回货物。卖货直接赚贝，入仓可用于商单和居民生活。每区的仓库独立，扩建货栈可增容。航线取道已开辟的水面，若被桥或堤坝拦住，可以免费移动渔灯埠或另开海路。<br>石子地的货栈能多存货。海沙在浅滩铺得更宽，适合晒盐。玄石适合深水垒峰与青瓷窑。织锦坊和茶寮分别靠近碧桃和青松可以增产。</section></details>'+
    '<details><summary>营造与应龙</summary><section>营造景物和工坊需要资源。将工坊升到三阶，可以提高整个世界的产量或能力。点营造中的「布局管理」再点建筑可旋转、搬迁、升级或回收，点树木可移栽、换树种。飞虹栈桥连接两岸。桥的起点海域内同时拥有渔灯埠和另一种工坊时，商船开航，每潮额外得到 2 贝和 1 木。每次投石积蓄龙息，唤龙后连续三颗石子更强、范围更大。</section></details>'+
    '<div class="actions"><button onclick="arch.map()">开海舆图</button><button onclick="arch.manifest()">委托与海域志</button><button onclick="arch.plans()">营造</button><button onclick="openCharts()">海图</button><button onclick="photo()">保存风景</button><button onclick="arch.export()">导出世界</button><button onclick="arch.import()">导入世界</button><button class="on" onclick="panel.close()">返回山海</button></div>'+

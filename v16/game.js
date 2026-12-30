@@ -17,20 +17,50 @@ function resize(){
  reshapeSky()
 }
 onresize=resize;resize()
-function camera(dt){
+// Keep the point selected at pointer-down at the same pixel through both
+// yaw and pitch. Camera target, rendered center and pick ray change together.
+const framingOffset=new T.Vector2()
+let framingActor=null
+function camera(dt,pin=null){
  const aspect=innerWidth/innerHeight,h=max(topDown?8.05:6.08,6.95/aspect)*(1+(focusTake?.pull||0))/zoom
  cam.top=h;cam.bottom=-h;cam.right=h*aspect;cam.left=-cam.right
  let aim=focusTake?focusTake.point:watch?dragon.joints[zoom>3.22?5:17].position:follow?birdPos:endless&&arch?.chasing?arch.shipView():target
  if(focusTake)center.copy(aim);else center.lerp(aim,1-exp(-dt*(watch?14:6)))
- const viewYaw=focusTake?yaw+focusTake.track:watch?yaw+time*.32:yaw;cam.position.set(sin(viewYaw)*cos(pitch),sin(pitch),cos(viewYaw)*cos(pitch)).multiplyScalar(27).add(center)
- cam.lookAt(center);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+ const actor=focusTake||(follow?bird:watch?dragon:null)
+ if(actor!==framingActor){framingActor=actor;framingOffset.set(0,0)}
+ const viewYaw=focusTake?yaw+focusTake.track:watch?yaw+time*.32:yaw
+ const s=sin(viewYaw),c=cos(viewYaw),sp=sin(pitch),cp=cos(pitch)
+ if(actor&&!pin)pin=pinch?.pin||(held?.drag&&held.pin)
+ if(pin){
+  if(actor)pin.track?.()
+  const {u,v,p}=pin,across=u*cam.right,up=v*h
+  if(actor){
+   // Tracking keeps control of the moving subject. Store a framing adjustment
+   // in screen axes, independent from the saved map and the actor's path.
+   const dx=p.x-center.x,dz=p.z-center.z
+   framingOffset.set(clamp(dx*c-dz*s-across,-cam.right*.78,cam.right*.78),
+    clamp((p.y-center.y)*cp-(dx*s+dz*c)*sp-up,-h*.78,h*.78))
+  }else{
+   const forward=((p.y-center.y)*cp-up)/sp
+   const x=p.x-c*across-s*forward,z=p.z+s*across-c*forward
+   if(pin.empty){
+    // Empty sky has no surface. Keep the board in reach along its edges.
+    const bound=endless?9:5.8
+    center.set(clamp(x,min(-bound,center.x),max(bound,center.x)),center.y,clamp(z,min(-bound,center.z),max(bound,center.z)))
+   }else center.set(x,center.y,z)
+   target.copy(center)
+  }
+ }
+ cam.position.set(s*cp,sp,c*cp).multiplyScalar(27).add(center)
+ cam.lookAt(center)
+ if(actor){cam.translateX(framingOffset.x);cam.translateY(framingOffset.y)}
+ cam.updateProjectionMatrix();cam.updateMatrixWorld()
 }
 function setZoom(z){zoom=clamp(z,endless?.65:.75,5)}
 $('#plus').onclick=()=>setZoom(zoom*1.25);$('#minus').onclick=()=>setZoom(zoom/1.25)
 $('#watch').onclick=()=>{if(arch)arch.chasing=null;switchPlan(false);if(watch)return $('#home').click();watch=true;follow=false;$('#focus').classList.remove('on');$('#watch').classList.add('on');zoom=2.45;pitch=.345; yaw=.713}
 $('#home').onclick=()=>{if(arch)arch.chasing=null;switchPlan(false);watch=false;$('#watch').classList.remove('on');zoom=1;yaw=0;pitch=.63;follow=false;target.set(0,0,0);$('#focus').classList.remove('on')}
 $('#focus').onclick=()=>{if(arch)arch.chasing=null;switchPlan(false);if(watch)yaw=0;watch=false;$('#watch').classList.remove('on');follow=!follow;$('#focus').classList.toggle('on',follow);zoom=follow?3.65:1;pitch=follow?.365:.63}
-canvas.onwheel=e=>{if(pen)return;clearPreview();setZoom(zoom*exp(-e.deltaY*.001));if(!focusTake&&!watch&&!follow){let p=point(e);if(p&&e.deltaY<0)target.lerp(p,.14);if(zoom<=1&&!endless)target.set(0,0,0)}}
 function point(e){
  plane.constant=-sea.uniforms.surge.value
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
@@ -392,7 +422,7 @@ function frame(now){
 
  if(replaying){film(now);animateLots();camera(.05);renderer.render(scene,cam);requestAnimationFrame(frame);return}
  let dt=min(.075,(now-last)/1000);last=now
- if((paused||document.querySelector('dialog[open]'))&&!held&&Math.abs(last-(frame.idle||0))<120){requestAnimationFrame(frame);return}
+ if((paused||document.querySelector('dialog[open]'))&&!held&&!pinch&&Math.abs(last-(frame.idle||0))<120){requestAnimationFrame(frame);return}
  frame.idle=now
  if(!paused&&!document.querySelector('dialog[open]')){
  time+=dt;age+=dt;if(endless)arch.pulse(dt);for(let n=0;n<rate;n++){drawNow=n===rate-1;flight(dt);evolve(dt);if(panel.open||Prologue.pending&&phase==='idle')break}

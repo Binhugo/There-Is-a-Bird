@@ -2,6 +2,7 @@
 :root{--ink:#143f40;--deep:#11524e;--red:#b5442b;--gold:#bf883a;--ivory:#fff8e5;--paper:#fffaed;--edge:clamp(19px,2.6vw,48px);--shadow:0 7px 22px #233c3919,0 1px 3px #24372a14;--kai:STKaiti,KaiTi,"Kaiti SC","Songti SC",FangSong,serif}
 body{margin:0;height:100dvh;overflow:hidden;background:#f1ecd3;color:var(--ink);font:14px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;user-select:none}
 [hidden]{display:none!important}canvas,#boundary{position:fixed;inset:0;touch-action:none}#seaCanvas{cursor:grab}#seaCanvas:active{cursor:grabbing}
+#orbitMark{position:fixed;transform:translate(-50%,-50%);width:17px;height:17px;border:1.5px solid #fff0af;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffdda 0 2px,#19372e80 2.5px,transparent 4px);box-shadow:0 0 0 1px #4430157a,inset 0 0 0 1px #593c1854,0 0 9px #ffcc67ba;z-index:2}
 #boundary{width:100%;height:100%;pointer-events:none;display:none}
 #shape{fill:#8cfed535;stroke:#fff4ae;stroke-width:2.1;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #082f33)}
 #boot{position:fixed;inset:0;display:grid;place-content:center;z-index:20;color:var(--deep);background:var(--paper);font:25px var(--kai)}

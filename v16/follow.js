@@ -84,7 +84,7 @@ function flightOverFajiu(o,parent,kit){
   bird.visible=true;bird.scale.setScalar(.53)
   bird.position.copy(path);bird.position.y+=.044*sin(2*t+.32)+.012*sin(beats)
   bird.rotation.set(bank,angle,.56*Math.asin(lead.y)+.034*sin(beats),'YZX')
-  star.pose(t,1,beats,0,0,false,glide,bank)
+  o.poseStar(t,1,beats,0,0,false,glide,bank)
   star.head.rotation.z+=.11*sin(2.26*t)*E(t,7,9)*(1-E(t,10.8,13))
   u.skim.value.set(path.x,path.z,angle,1-E(path.y,.28,.87))
   const ahead=.17+.81*(1-E(t,0,6)),lift=.353-.48*(1-E(t,0,5))-.087*E(t,12.5,15.3)+.15*E(t,16,20)

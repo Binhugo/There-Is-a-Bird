@@ -233,6 +233,12 @@ function makeDawn(factory){
  const cliff=mesh(set,bakeParts(coast),cutMat,0,0,0)
  cliff.geometry.computeVertexNormals()
  const star=makeBird()
+ // The same actor survives a replay. Read the equipped set again on each pose
+ // and use the shot's motion clock, including slow motion and still frames.
+ function poseStar(t,fly,beat,bow,carry,sprig=false,glide=0,bank=0){
+  star.pose(t,fly,beat,bow,carry,sprig,glide,bank)
+  dressBird(star,Wardrobe.current().wear,t,fly,bank)
+ }
  set.add(star.pivot)
  star.pivot.rotation.order='YZX'
  const stone=mesh(set,stoneGeo,orePaint(0x936548),0,0,0,.129,.106,.117)
@@ -379,7 +385,7 @@ function makeDawn(factory){
   star.pivot.rotation.set(bank,-.17*(1-fly)+.157*fly+1.05*ease(land),.19*fly*sin(x*1.8),'YZX')
   const pick=ease((t-20.32)/.925)*(1-ease((t-21.33)/.78))
   const carry=ease((t-20.39)/.43)*(1-ease((t-drop-.018)/.126))
-  star.pose(t-11,fly,x*11.4,pick,carry,false,fly*(.48+.42*cos(x*2.08)),bank)
+  poseStar(t-11,fly,x*11.4,pick,carry,false,fly*(.48+.42*cos(x*2.08)),bank)
  }
  // Compute a fixed release point from the moving beak, even when a slow
  // display skips the frame containing the release. The stone then falls freely.
@@ -464,7 +470,7 @@ function makeDawn(factory){
    u.wake.value.set(x+impact.x,z+impact.z,s)
   }
  }
- factory?.({set,lens,u,sunDir,star,stone,shade,cliff,plumeRoot,motes,spray,wing,rest,launch,strike,shot,look,origin,ledge,fillLight,keyLight,rim,feather,flyStart,drop,splashAt,slow,stageStone})
+ factory?.({set,lens,u,sunDir,star,poseStar,stone,shade,cliff,plumeRoot,motes,spray,wing,rest,launch,strike,shot,look,origin,ledge,fillLight,keyLight,rim,feather,flyStart,drop,splashAt,slow,stageStone})
  return (t,calm,director)=>{
   lens.aspect=innerWidth/innerHeight
   const portrait=clamp((1-lens.aspect)*1.6)

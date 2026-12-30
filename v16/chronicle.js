@@ -184,7 +184,7 @@ function makeChronicle(o,wash){
   const lean=.156*sin(1.76*t)
   b.set(x,y+.114*sin(2.51*t),z)
   bird.rotation.set(lean,angle,.042*sin(t*2.58),'YZX')
-  star.pose(t,1,t*11.2,0,carry,false,.42+.39*sin(1.23*t),lean)
+  o.poseStar(t,1,t*11.2,0,carry,false,.42+.39*sin(1.23*t),lean)
   if(carry){
    stone.visible=true
    star.grip.getWorldQuaternion(stone.quaternion)
@@ -244,7 +244,7 @@ function makeChronicle(o,wash){
    const k=E(t,6,12.6)
    bird.visible=true;bird.scale.setScalar(.71)
    b.set(0,1.562,0);bird.rotation.set(0,-.77,0)
-   star.pose(t+.3,0,0,.26*(1-E(t,6,8.16)),0)
+   o.poseStar(t+.3,0,0,.26*(1-E(t,6,8.16)),0)
    star.head.rotation.y+=.54*E(t,9,11.8)
    dust(t,1.27)
    shot(.061,1.834,0,1.18-.92*k,.19-.43*k,1.48+1.33*k)
@@ -258,7 +258,7 @@ function makeChronicle(o,wash){
    bird.visible=true;bird.scale.setScalar(.49)
    b.copy(hand).add(V((1-land)*3.31,1.06*(1-land)+.27*sin(PI*land),.31*(1-land)))
    bird.rotation.set(0,PI+.19,0)
-   star.pose(t,wing,10.72*t,.18*E(t,19.1,20.7),0,false,.37*wing)
+   o.poseStar(t,wing,10.72*t,.18*E(t,19.1,20.7),0,false,.37*wing)
    const k=E(t,12.6,21.7)
    const lean=E(t,19.85,26),tall=clamp((1.28-o.lens.aspect)*2)
    shot(.395-.22*tall-.29*lean,2.803+.068*lean,0,
@@ -316,7 +316,7 @@ function makeChronicle(o,wash){
    bird.visible=t>=7.2
    b.set(3.94*(1-reach)+.074,.438+1.61*(1-reach),-.136)
    bird.rotation.set(0,PI+.19,0)
-   star.pose(t,flap,10.12*t,0,0,false,flap*.31)
+   o.poseStar(t,flap,10.12*t,0,0,false,flap*.31)
    // Fold the far wing normally and keep the near wing as a canopy. The
    // young bird sits on the same rock, forward of Jingwei's planted feet.
    const cover=E(t,10.96,12.57)
@@ -373,7 +373,7 @@ function makeChronicle(o,wash){
   bird.visible=true
   shade.visible=true;shade.position.set(-1.05,.782,.21);shade.material.opacity=.26
   b.set(-1.05,.783,.21);bird.rotation.set(0,.18,0)
-  star.pose(t,0,0,.065*max(0,sin(2.3*t)),0)
+  o.poseStar(t,0,0,.065*max(0,sin(2.3*t)),0)
   star.head.rotation.z+=.132
   if(t<7.7){
    const k=E(t,0,7.7)

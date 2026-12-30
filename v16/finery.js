@@ -437,31 +437,82 @@ const Atelier=(()=>{
  sun.position.set(4,6,4);edge.position.set(-4,2,-2)
  stage.add(new T.HemisphereLight(0xfff8eb,0xbdc8cf,1.92),sun,edge)
  const friends=[]
+ // Store the triangle and barycentric coordinates instead of a fixed world
+ // point. Even the moving tips of the wings remain under the original pin.
+ function pinAt(e,canvas){
+  const r=canvas.getBoundingClientRect(),x=2*(e.clientX-r.left)/r.width-1,y=1-2*(e.clientY-r.top)/r.height
+  const ray=new T.Raycaster(),meshes=[]
+  ray.setFromCamera({x,y},lens)
+  pivot.traverseVisible(m=>{if(m.isMesh)meshes.push(m)})
+  const hit=ray.intersectObjects(meshes,false)[0]
+  if(!hit)return null
+  const {object:m,face:{a,b,c}}=hit
+  const v=V(),w=T.Triangle.getBarycoord(m.worldToLocal(hit.point),m.getVertexPosition(a,V()),m.getVertexPosition(b,V()),m.getVertexPosition(c,V()),V())
+  return {x,y,locate(){
+   return m.getVertexPosition(a,V()).multiplyScalar(w.x)
+    .addScaledVector(m.getVertexPosition(b,v),w.y).addScaledVector(m.getVertexPosition(c,v),w.z).applyMatrix4(m.matrixWorld)
+  }}
+ }
+ // Pull back only when the pinned silhouette would leave the panel. At an
+ // extreme edge, allow the pin to slide rather than shrinking to a speck.
+ function pinView(pin,r,y,ratio,flying){
+  pivot.updateMatrixWorld(true)
+  const point=pin.locate(),q=V(),box=new T.Box3()
+  pivot.traverseVisible(m=>{
+   if(!m.isMesh)return
+   const count=m.geometry.attributes.position.count,step=max(1,floor(count/1100))
+   for(let i=0;i<count;i+=step)box.expandByPoint(m.getVertexPosition(i,q).applyMatrix4(m.matrixWorld))
+  })
+  box.expandByScalar(.036*r)
+  if(flying){
+   // A wing may be tucked now but fully extended just after release.
+   box.expandByPoint(q.set(-.93*r*ratio,y-.93*r,0))
+   box.expandByPoint(q.set(.93*r*ratio,y+.93*r,0))
+  }
+  const {min:lo,max:hi}=box
+  const span=max(r,(point.x-lo.x)/(ratio*max(.01,1+pin.x)),(hi.x-point.x)/(ratio*max(.01,1-pin.x)),
+    (point.y-lo.y)/max(.01,1+pin.y),(hi.y-point.y)/max(.01,1-pin.y))
+  const h=min(1.31*r,span),w=h*ratio
+  const dx=clamp(point.x-w*pin.x,hi.x-w,lo.x+w),dy=clamp(point.y-h*pin.y,hi.y-h,lo.y+h)
+  return {dx,dy:dy-y,scale:h/r}
+ }
  function orbit(host,defaults,painter){
   cancelAnimationFrame(requestId)
   if(!gl){
    gl=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:false})
    gl.setClearColor(0x102c36,0)
-   gl.domElement.setAttribute('aria-label','按住拖动旋转模型，方向键调整角度')
+   gl.domElement.title='拖动绕选中位置旋转，双击复位'
+   gl.domElement.setAttribute('aria-label','拖动绕选中位置旋转，方向键调整角度，双击或按 Home 复位')
    gl.domElement.tabIndex=0
   }
   const canvas=gl.domElement
   host.appendChild(canvas)
   let {yaw,pitch}=defaults,drag=null,stamp=performance.now(),previous=-1,width=0,height=0
-  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]}
-  canvas.onpointermove=e=>{
-   if(!drag)return
-   yaw=drag[2]+(e.clientX-drag[0])*.014;pitch=clamp(drag[3]-(e.clientY-drag[1])*.009,-.18,1.17)
+  let pin=null,view=null,subject=null
+  function reset(){yaw=defaults.yaw;pitch=defaults.pitch;drag=pin=view=null}
+  canvas.onpointerdown=e=>{
+   if(drag||!e.isPrimary)return
+   canvas.setPointerCapture(e.pointerId)
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,hit:pinAt(e,canvas)}
   }
-  canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>drag=null
+  canvas.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return
+   yaw=drag.yaw+(e.clientX-drag.x)*.014;pitch=clamp(drag.pitch-(e.clientY-drag.y)*.009,-.18,1.17)
+   pin=drag.hit
+   if(!pin)view=null
+  }
+  canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{
+   if(drag?.id===e.pointerId)drag=null
+  }
   canvas.onkeydown=e=>{
    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return
    e.preventDefault();e.stopPropagation()
-   if(e.key==='Home'){yaw=defaults.yaw;pitch=defaults.pitch}
+   drag=pin=view=null
+   if(e.key==='Home')return reset()
    if(e.key==='ArrowLeft'||e.key==='ArrowRight')yaw+=e.key==='ArrowLeft'?-.24:.24
-   else if(e.key!=='Home')pitch=clamp(pitch+(e.key==='ArrowUp'?.15:-.15),-.18,1.17)
+   else pitch=clamp(pitch+(e.key==='ArrowUp'?.15:-.15),-.18,1.17)
   }
-  canvas.ondblclick=()=>{yaw=defaults.yaw;pitch=defaults.pitch}
+  canvas.ondblclick=reset
   function paint(now){
    if(!host.isConnected||!panel.open||canvas.parentNode!==host)return
    requestId=requestAnimationFrame(paint)
@@ -470,11 +521,15 @@ const Atelier=(()=>{
    const w=host.clientWidth,h=host.clientHeight
    if(!w||!h)return
    if(width!==w||height!==h){
+    drag=pin=view=null
     width=w;height=h;gl.setPixelRatio(min(prefs.low?1:max(1.45,devicePixelRatio),2));gl.setSize(w,h,false)
    }
    const t=prefs.calm?.55:(now-stamp)*.001
-   const [radius,y]=painter(t,yaw,pitch,w/h)
-   lens.position.set(0,0,10);lens.lookAt(0,0,0)
+   const [r,y,key,flying]=painter(t,yaw,pitch,w/h)
+   if(key!==subject){subject=key;drag=pin=view=null}
+   if(pin){view=pinView(pin,r,y,w/h,flying);if(!drag)pin=null}
+   const radius=r*(view?.scale||1)
+   lens.position.set(view?.dx||0,view?.dy||0,10)
    lens.left=-radius*w/h;lens.right=-lens.left;lens.bottom=-radius+y;lens.top=radius+y
    lens.updateProjectionMatrix()
    gl.render(stage,lens)
@@ -517,7 +572,8 @@ const Atelier=(()=>{
     min(radius+center-.584,.511+.143*reverse+.298*fly+.095*abs(sp))+.045*sin(t*2.49)-(j===0?.213:0),1.89)
    pet.root.rotation.set(pitch*.77,solo?yaw:yaw-.16,0,'XYZ')
    pet.pose(t+.48,.72)
-   return solo?[max(1.1,1.353/ratio),.014]:[radius,center]
+   const key=[j,solo,fly,hen.dressed].join('/')
+   return solo?[max(1.1,1.353/ratio),.014,key]:[radius,center,key,fly]
   })
  }
  function gallery(host,k){

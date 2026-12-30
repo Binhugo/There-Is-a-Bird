@@ -1,8 +1,8 @@
 // Bake collectible medallions from the same geometry, plumage and materials used in play.
 const run=require('./fixture.cjs'),fs=require('fs'),path=require('path')
 run(async({open,ev,assert})=>{
- await open('free')
- const items=await ev(()=>{
+ await open('free',require('url').pathToFileURL(path.resolve(__dirname,'../index.html')).href)
+ const items=await ev(onlyBirds=>{
   const render=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
   render.setSize(184,184,false);render.setClearColor(0x000000,0)
   const set=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,.01,60)
@@ -19,7 +19,7 @@ run(async({open,ev,assert})=>{
    model.traverseVisible(o=>{
     if(!o.isMesh)return
     const points=o.geometry.attributes.position
-    for(let i=0;i<points.count;i++)bounds.expandByPoint(p.fromBufferAttribute(points,i).applyMatrix4(o.matrixWorld).applyMatrix4(lens.matrixWorldInverse))
+    for(let i=0;i<points.count;i++)bounds.expandByPoint(o.getVertexPosition(i,p).applyMatrix4(o.matrixWorld).applyMatrix4(lens.matrixWorldInverse))
    })
    const middle=bounds.getCenter(V()).applyMatrix4(lens.matrixWorld),size=bounds.getSize(V())
    layer.position.copy(middle).negate()
@@ -29,10 +29,13 @@ run(async({open,ev,assert})=>{
    pics[id]=render.domElement.toDataURL('image/webp',.92)
    set.remove(layer)
   }
-  bird.pose(.4,.48,-.83,0,0)
-  iconView('bird',bird.pivot.clone(),[.7,.5,1])
-  helper.pose(.63,.03,.4,0,0);pebble.visible=false
-  iconView('sparrow',helper.pivot.clone(),[1,.2,1])
+  // Bake neutral unadorned actors, never the current player's carried items.
+  const main=makeBird(),small=makeBird()
+  main.pose(.42,0,0,0,0)
+  iconView('bird',main.pivot,[1,.18,.638])
+  small.pose(.71,1,1.16,0,0)
+  iconView('sparrow',small.pivot,[1,.27,1.01])
+  if(onlyBirds){render.dispose();return {...portraits,...pics}}
   iconView('fish',fish[2].clone(),[.23,.4,1])
   iconView('crab',creatures.crab.g.clone(),[-.45,.49,1])
   iconView('fox',creatures.fox.g.clone(),[.64,.38,1])
@@ -64,8 +67,9 @@ run(async({open,ev,assert})=>{
   }
   render.dispose()
   return pics
- })
+ },process.argv.includes('--jingwei'))
  assert.equal(Object.keys(items).length,48)
  console.log('Portraits',Object.keys(items).length,JSON.stringify(items).length)
- fs.writeFileSync(path.join(__dirname,'../portraits.js'),'// Rendered by tests/portraits.cjs from the game models.\nconst portraits='+JSON.stringify(items)+'\n')
+ const file=path.join(__dirname,'../portraits.js')
+ fs.writeFileSync(file,'// Rendered by tests/portraits.cjs from the game models.\nconst portraits='+JSON.stringify(items)+'\n')
 })
