@@ -485,6 +485,7 @@ Object.assign(Archipelago.prototype,{
  book(){
   dialogView('山海册','无尽 · 行旅纪事',
    '<p class="summary">已开辟 '+this.world.tiles.size+' 片海域，投石 '+this.m.drops+' 次，种下 '+this.m.grove+' 棵树，累计营造 '+this.m.build+' 件景物。</p>'+
+   Annals.entry()+
    '<button class="discover" onclick="arch.logbook()">'+badge('compass')+'七海长卷　'+this.world.jewels.size+' / 7　›</button>'+
    '<button class="discover" onclick="arch.market()">'+badge('junk')+'港务司　岛屿经营与贸易　›</button>'+
    '<button class="discover" onclick="openWardrobe()">'+badge('bird')+'百鸟同行　伙伴与精卫羽饰　›</button>'+
@@ -498,7 +499,7 @@ Object.assign(Archipelago.prototype,{
  },
  export(){
   this.save()
-  const payload=JSON.stringify({...this.world.data(),medals:stamps,atlas:discovered})
+  const payload=JSON.stringify({...this.world.data(),medals:stamps,atlas:discovered,feathers:FeatherPath.exportRecord()})
   download(new Blob([payload],{type:'application/json'}),'有鸟焉-V1.6-'+(trialHarbor?'双港试航':'无尽海域')+'-'+this.world.tiles.size+'区.json')
  },
  import(){

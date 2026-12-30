@@ -11,7 +11,12 @@ async function setup(test,w=1366,h=830,opts={}){
  p.on('console',m=>{if(m.type()==='error'){if(!errors.includes(m.text()))console.log(m.text().slice(-720));errors.push(m.text())}})
  const ev=(fn,a)=>p.evaluate(fn,a),shot=async(name,ms=300)=>{await p.waitForTimeout(ms);await p.screenshot({path:path.join(root,'screens',name+'.jpg'),quality:93})}
  const pageUrl=url.pathToFileURL(path.join(root,'../有鸟焉-V1.6.html')).href
- async function open(hash='story',entry=pageUrl){await p.goto(entry+'#'+hash);await p.waitForFunction(()=>!document.querySelector('#boot')&&typeof last!=='undefined'&&last>0)}
+ async function open(hash='story',entry=pageUrl){
+  await p.goto(entry+'#'+hash)
+  // The previous map stays live until its save and audio fade are complete.
+  await p.waitForFunction(()=>!document.querySelector('#boot')&&typeof last!=='undefined'&&last>0&&
+   (typeof requested!=='string'||requested===location.hash.slice(1)))
+ }
  await test({p,ev,shot,open,errors,pageUrl,assert,b})
  assert.deepStrictEqual(errors,[])
  }finally{await b.close()}

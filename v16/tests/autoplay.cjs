@@ -9,11 +9,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),url=
    const errors=[]
    p.on('pageerror',e=>errors.push(e.message))
    await p.context().setOffline(true)
-   await p.goto(url.pathToFileURL(path.resolve(__dirname,'../../有鸟焉-V1.6.html')).href+'#story')
+   await p.goto(url.pathToFileURL(path.resolve(__dirname,'../../有鸟焉-V1.6.html')).href)
    await p.waitForFunction(()=>typeof last==='number'&&last>0&&!document.querySelector('#boot'))
    const before=await p.evaluate(()=>[Score.status().enabled,sound.state])
    assert(before[0])
-   if(policy==='document-user-activation-required')await p.tap('#sound')
+   assert(await p.isVisible('#prologue'))
+   if(before[1]==='suspended')await p.tap('#dawnEnter')
+   await p.waitForFunction(()=>$('#dawnCaption').textContent&&sound.state==='running'&&Score.status().id===0)
+   assert.deepEqual(await p.evaluate(()=>[age,drops,paused,phase]),[0,0,false,'idle'])
+   await p.tap('#skipPrologue')
+   await p.waitForFunction(()=>!Prologue.active&&age>0)
+   assert.deepEqual(await p.evaluate(()=>[drops,order,paused,phase]),[0,null,false,'idle'])
    await p.waitForFunction(()=>sound.state==='running'&&Score.status().id===0&&Score.status().gain>.95)
    if(!await p.locator('#musicBox').isVisible())await p.tap('#sound')
    await p.tap('#musicToggle')
@@ -26,7 +32,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),url=
    await p.evaluate(()=>{timeLock=3;skyTime()})
    await p.waitForFunction(()=>Score.status().id===4&&Score.status().gain>.97)
    assert.deepEqual(errors,[])
-   console.log(policy,'before touch',before,'music, mute, reload, reactivation and dusk OK')
+   console.log(policy,'opening before touch',before,'music, mute, reload, reactivation and dusk OK')
   }finally{await b.close()}
  }
 })()

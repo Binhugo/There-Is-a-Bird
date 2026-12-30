@@ -1,11 +1,18 @@
 // Invoked by package.ps1 against the archive copy in a fresh test directory.
 const run=require('./fixture.cjs'),{pathToFileURL}=require('node:url')
-run(async({open,p,ev,assert})=>{
+run(async({p,ev,assert})=>{
  p.setDefaultTimeout(30000)
  await p.context().setOffline(true)
  const entry=pathToFileURL(process.argv[2]).href,other=[]
  p.on('request',r=>{if(r.url().split('#')[0]!==entry)other.push(r.url())})
- await open('story',entry)
+ await p.goto(entry)
+ await p.click('#skipPrologue')
+ await p.waitForFunction(()=>!Prologue.active&&age>0)
+ await p.click('#book');await p.click('#annalsEntry')
+ assert.equal(await p.locator('[data-annal]:enabled').count(),2)
+ await p.click('[data-annal="0"]')
+ assert((await p.textContent('#annalsText')).includes('北有山焉，名曰发鸠'))
+ await p.click('#panel .dialogHead button')
  assert.equal(await ev(()=>version),16)
  await p.click('#sound')
  await p.waitForFunction(()=>Score.status().id===0&&Score.status().loop)

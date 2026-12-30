@@ -10,7 +10,7 @@ p.setDefaultTimeout(15000)
 let url=require('url').pathToFileURL(require('path').resolve('../../有鸟焉-V1.6.html')).href
 await p.goto(url+'#free');await p.waitForTimeout(500)
 await p.click('#watch');await p.waitForTimeout(950);await p.screenshot({path:'../screens/应龙.jpg'})
-await p.goto(url+'?story');await p.waitForTimeout(500)
+await p.goto(url+'?story#story');await p.waitForTimeout(500)
 async function area(){
  await p.click('#auto')
  await p.mouse.move(675,395);await p.mouse.down()

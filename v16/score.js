@@ -12,12 +12,14 @@ const Score=(()=>{
   if(Array.isArray(prev)&&prev.length===5)cursor=prev.map(n=>Number.isFinite(n)&&n>=0?n:0)
  }catch{}
  let master,voice=null,opening=-1,request=0,desired=-1,since=0,started=false,departing=false,failed=false,hideTimer
+ let cinematic=false
  const cues=[0,0,0,0,0]
  function attach(i,str){files[i]=str}
  const vol=()=>enabled?Math.pow(level/100,1.45)*.68:0
  function cue(id,seconds=16){cues[id]=performance.now()+seconds*1000}
  function sceneId(){
   const now=performance.now()
+  if(cinematic)return 0
   if(pin>=0)return pin
   if(watch||focusTake?.kind==='dragon'||now<cues[2])return 2
   if(frameMode||replaying)return 4
@@ -143,6 +145,16 @@ const Score=(()=>{
   departing=true;remember();gainTo(master,0,.38)
   return new Promise(done=>setTimeout(done,400))
  }
+ // The film borrows the opening of the first cue, leaving the saved song and volume alone.
+ function prologue(on){
+  cinematic=on
+  request++;opening=-1;failed=false
+  if(on){
+   if(voice?.id===0)release(.7)
+   cursor[0]=0
+  }
+  if(started){wake();sync(true)}
+ }
  function init(){
   started=true;muted=!effects||!fx
   $('#sound').onclick=open
@@ -165,5 +177,5 @@ const Score=(()=>{
   setInterval(()=>sync(),240)
   wake();refresh()
  }
- return {attach,init,leave,cue,sceneId,fxVolume:()=>fx/100,status:()=>({id:voice?.id??-1,auto:pin<0,enabled,level,effects,fx,opening,failed,offset:voice?position(voice):0,loop:voice?.source.loop??false,duration:voice?.duration??0,gain:voice?.bus.gain.value??0})}
+ return {attach,init,prologue,leave,cue,sceneId,fxVolume:()=>fx/100,status:()=>({id:voice?.id??-1,auto:pin<0,enabled,level,effects,fx,opening,failed,offset:voice?position(voice):0,loop:voice?.source.loop??false,duration:voice?.duration??0,gain:voice?.bus.gain.value??0})}
 })()

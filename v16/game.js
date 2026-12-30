@@ -89,7 +89,15 @@ function ui(){
  $('progress').value=k?min(1,n/3):min(.92,drops/3)
  $('#stats').textContent='衔石 '+drops+' 次　 ·　 树木 '+n+' 棵'
  $('#tip').textContent=twig?'点击新岛种树 · 树木之间留一点距离':hasLand?'继续填海，或选择树枝在新岛种树':'点击金圈附近的浅海 · 长按可连续投石'
- if(chart)updateIsland();else{updateStory();relics();if(mode==="story")FeatherPath.check()}
+ if(chart)updateIsland()
+ else{
+  const rank=storyRank()
+  updateStory();relics()
+  if(mode==='story'){
+   FeatherPath.check()
+   if(storyRank()>rank)Annals.reveal(storyRank())
+  }
+ }
  if(typeof updateNature==='function')updateNature()
 }
 if(!endless)ui()
@@ -250,6 +258,7 @@ function flight(dt){
  marker.visible=arrow.visible=!!order||phase!=='idle'||(!twig&&!free&&!chart&&stage<2&&building===null)
 }
 function frame(now){
+ if(Prologue.active){last=now;Prologue.frame(now);requestAnimationFrame(frame);return}
  if(focusTake){takeFrame(now);requestAnimationFrame(frame);return}
 
  if(replaying){film(now);animateLots();camera(.05);renderer.render(scene,cam);requestAnimationFrame(frame);return}
@@ -273,7 +282,7 @@ async function launch(){
  else setupLots()
  await Wardrobe.init()
  $('#wardrobe').onclick=openWardrobe
- skyTime();Score.init()
+ skyTime();Prologue.init();Score.init()
  document.getElementById('boot').remove()
  requestAnimationFrame(frame)
 }
