@@ -618,5 +618,47 @@ const Atelier=(()=>{
    return [max(.736,.914/ratio),0]
   })
  }
- return {wardrobe,gallery,ship}
+ // Reuse the atelier's WebGL context and pinned drag controls. The displayed
+ // actor is private to this mirror, so an unconfirmed fit cannot leak to sea.
+ let specimen,detailFoot
+ function yinglong(host,draft){
+  pivot.clear();pivot.rotation.set(0,0,0)
+  const close=draft.pose===3,top=draft.pose===1
+  if(close){
+   const shoulder=group(pivot,0,.622,-.349)
+   const foot=makeYingClaws({14:shoulder},draft.claw,true)
+   detailFoot=foot
+   orbit(host,{yaw:-.78,pitch:.19},(t,yaw,pitch,ratio)=>{
+    const grip=prefs.calm?.91:.5-.5*cos(2.159*t)
+    foot.pose(.654*t,4.1*t+.84,0,grip)
+    pivot.rotation.set(pitch,yaw,0,'XYZ')
+    return [max(.821,.803/ratio),-.039,draft.claw]
+   })
+   return
+  }
+  specimen??=makeYinglong(pivot)
+  if(specimen.root.parent!==pivot)pivot.add(specimen.root)
+  const pose={glide:top?1:0,call:0,bank:0}
+  specimen.root.position.set(1.842,.126,0)
+  let previous=-1,clock=.164
+  orbit(host,{yaw:top?-.194:-.38,pitch:top?1.166:.29},(t,yaw,pitch,ratio)=>{
+   // Keep the same view while comparing wings. Calm mode uses a still pose.
+   if(previous>=0)clock+=min(.083,t-previous)
+   previous=t
+   const key=draft.wing*4+draft.claw
+   if(draft.wing!==specimen.wing||draft.claw!==specimen.claw)specimen.setLook(draft.wing,draft.claw)
+   pose.call=draft.pose===2?(prefs.calm?1:.53-.47*cos(2.02*clock)):0
+   pose.bank=.072*sin(1.32*clock)
+   pivot.rotation.set(pitch,yaw,0,'XYZ')
+   specimen.update(0,clock,clock,pose)
+   const yp=abs(sin(pitch)),side=abs(sin(yaw))
+   const r=max(1.996+.627*yp+.393*side*yp,(2.737+.37*side)/ratio)
+   return [r,.104,key,true]
+  })
+ }
+ function clearFoot(){
+  if(detailFoot){detailFoot.dispose();detailFoot=null}
+ }
+ panel.addEventListener('close',clearFoot)
+ return {wardrobe,gallery,ship,yinglong,clearFoot}
 })()

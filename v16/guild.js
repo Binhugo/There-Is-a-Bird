@@ -168,7 +168,7 @@ function boonText(s,j){
   '每潮捎回 '+lev+' 灵木','所有船航速 +'+(lev*6)+'%','各港每潮特产 +'+lev+' 箱','每箱海运外销 +'+lev+' 贝'][j]
 }
 function wardrobePage(s){
-  return `<div class="wardrobe"><div class="dressTop"><h3>精卫试衣间</h3>
+  return `<div class="wardrobe"><div class="dressTop">${fittingTabs(false)}
     <button id="findSeals">${sealMark()} 解锁进度　${FeatherPath.count(s)} / 7　›</button></div>
    <div class="dressingGrid">
     <div class="mirror">${viewingWindow('精卫　·　拖动旋转')}<div class="poseBar"><button id="jointPose" class="on">同行</button><button id="petPose">看伙伴</button><button id="glidePose">展翼</button></div>
@@ -190,6 +190,7 @@ function wireWardrobe(s,preview,previous){
    if(preview.pet)draft.friend=preview.index
    else draft.wear.fill(preview.index)
   }
+  $('#dressDragon').onclick=()=>openDragonRoom(draft)
   $('#findSeals').onclick=()=>unlockBook(s,draft)
   const refresh=()=>{
    const j=draft.friend,[n,title]=Guild.friends[j],xp=s.bonds[j],grade=Guild.tier(xp),next=[10,35,90,90][grade-1]

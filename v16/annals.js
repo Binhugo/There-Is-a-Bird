@@ -168,7 +168,7 @@ const Annals=(()=>{
   const [num,title,,body]=chapters[i]
   const last=i===chapters.length-1
   const locked=!last&&i===storyRank()+1
-  const paragraphs=body.split('\n').map(line=>'<p'+(line.startsWith('「')?' class="annalsVoice"':'')+'>'+line+'</p>').join('')
+  const paragraphs=(i===5?DragonDress.describeAscent(body):body).split('\n').map(line=>'<p'+(line.startsWith('「')?' class="annalsVoice"':'')+'>'+line+'</p>').join('')
   dialogView(title,'有鸟焉　·　'+num+'　'+(i+1)+' / 7',`
    <div class="annalsPage">
     <button id="playThisChapter" onclick="Prologue.chapter(${i},true)">${badge('play')}观看本章动画</button>

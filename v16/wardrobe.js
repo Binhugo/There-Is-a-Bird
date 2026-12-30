@@ -83,7 +83,7 @@ const Wardrobe=(()=>{
 
 function openWardrobe(code,previous){
  const s=Wardrobe.prepare()
- dialogView('换装与伙伴','百鸟同行　·　所有模式共用','<div class="harbor dressingRoom">'+wardrobePage(s)+'</div>',true)
+ dialogView('换装与伙伴','精卫与应龙　·　所有模式共用','<div class="harbor dressingRoom">'+wardrobePage(s)+'</div>',true)
  FeatherPath.seen()
  wireWardrobe(s,FeatherPath.find(code),previous)
 }

@@ -123,9 +123,47 @@ const skyLane={
    for(let i=0;i<n;i++)this.ring[i]=(a[(i+1)%n]+a[(i+n-1)%n]+2*a[i])*.25
   }
  },
- lift(t,h){
+ // Reserve a smooth crossing above the outbound and return arcs while Jingwei
+ // is carrying a load. Sample once at pickup, not once per bone per frame.
+ crossing:new Float32Array(96),planned:new Float32Array(96),stamp:0,active:false,
+ reserve(){
+  const dx=end.x-takeoff.x,dz=end.z-takeoff.z,points=[]
+  for(let i=0;i<=24;i++){
+   const u=i/24,p=easeWing(u),x=takeoff.x+dx*p,z=takeoff.z+dz*p
+   const h=flightHeight(u),bend=.22*sin(PI*u)**2
+   if(abs(x)<9&&abs(z)<9)for(const side of [-.26,.16])
+    points.push({x:x+dz*bend*side,z:z-dx*bend*side,h})
+  }
+  for(let i=0;i<this.planned.length;i++){
+   const a=tau*i/this.planned.length,x=3.84*sin(a),z=3.84*cos(a)
+   let height=0
+   for(const p of points){
+    const d=hypot(x-p.x,z-p.z)
+    if(d<5.8)height=max(height,(p.h+2.23)*easeWing((5.8-d)/3.28))
+   }
+   this.planned[i]=height
+  }
+ },
+ yieldLane(t){
+  const dt=clamp(t-this.stamp,0,.085)
+  this.stamp=t
+  const climb=1-exp(-dt*4.2*sqrt(rate)),descent=1-exp(-dt*1.21)
+  const passing=phase!=='idle'
+  if(!passing&&!this.active)return
+  let active=false
+  for(let j=0;j<this.crossing.length;j++){
+   const goal=passing?this.planned[j]:0,prev=this.crossing[j]
+   const factor=goal>prev?climb:descent
+   const h=prev+(goal-prev)*factor
+   this.crossing[j]=h>.01?h:0
+   if(h>.01)active=true
+  }
+  this.active=active
+ },
+ lift(t,h,avoid=false){
   const n=this.ring.length,a=((t/tau)%1+1)%1*n,i=floor(a),f=a-i
-  const safe=this.ring[i%n]*(1-f)+this.ring[(i+1)%n]*f
+  let safe=this.ring[i%n]*(1-f)+this.ring[(i+1)%n]*f
+  if(avoid&&this.active)safe=max(safe,this.crossing[i%n]*(1-f)+this.crossing[(i+1)%n]*f)
   // Smooth maximum without a kink in the neck.
   return max(h,safe)+.17*clamp(1-abs(h-safe)/.68)**2
  },
@@ -138,13 +176,31 @@ const skyLane={
   return y
  }
 }
+// Shared across maps and cached cinematic actors. Trying on an item does not
+// touch the saved look, the bird's outfit or the progress of the current map.
+const DragonDress=(()=>{
+ const key='jingwei.16.yinglong',saved=readLocal(key,null)
+ const defaults={wing:3,claw:0}
+ const valid=i=>Number.isInteger(i)&&i>=0&&i<4
+ let wing=valid(saved?.wing)?saved.wing:defaults.wing
+ let claw=valid(saved?.claw)?saved.claw:defaults.claw
+ let revision=0
+ return {defaults,get wing(){return wing},get claw(){return claw},get revision(){return revision},
+  describeAscent(line){return wing===2?line.replace('振翼入云','乘风入云'):line},
+  save(w,c){
+   if(!valid(w)||!valid(c))return false
+   if(w!==wing||c!==claw){wing=w;claw=c;revision++}
+   return setLocal(key,{wing,claw})
+  }
+ }
+})()
 function makeYinglong(parent=scene){
  const {ink,blue,plume:teal,sea,red,flame,ivory,amber}=beastColors
  const root=group(parent,0,0,0),J=64,K=28
  const joints=Array.from({length:J+1},()=>group(root,0,0,0))
  const head=group(joints[0],0,0,0)
  const skin=new T.BufferGeometry(),vertices=new T.BufferAttribute(new Float32Array((J+1)*(K+1)*3),3),indices=[],uv=[]
- const wings=[],eyes=[],legs=[],tendrils=[],mane=[],tails=[]
+ const eyes=[],tendrils=[],mane=[],tails=[]
  for(let i=0;i<=J;i++)for(let j=0;j<=K;j++){
   const a=i*(K+1)+j
   if(i<J&&j<K)indices.push(a,a+K+1,a+1,a+1,a+K+1,a+K+2)
@@ -218,31 +274,24 @@ function makeYinglong(parent=scene){
  ball(skull,0xdf4527,.217,.184,0,.041,.055,.033).rotation.z=.57
  solidColorMesh(face,skull);solidColorMesh(jaw,chin)
 
- const collar=group(joints[13],0,.027,0);collar.rotation.y=-PI/2
- for(let s of [-1,1]){
-  wings.push(featherWing(collar,s,0,.036,s*.124,.994,true))
-  for(let at of [15,39]){
-   const rear=at===39,leg=group(joints[at],s*(rear?.092:.146),-.026,0)
-   const knee=group(leg,s*.116,-.143,rear?.093:-.091),foot=group(knee,.037*s,-.144,rear?-.1:.099)
-   const hip=new T.Group(),shin=new T.Group(),hand=new T.Group(),fingers=group(foot,0,0,.025)
-   filament(hip,[V(),V(.07*s,-.092,rear?.041:-.044),knee.position.clone()],blue,teal,.092,.051,12)
-   ball(hip,teal,.106*s,-.133,rear?.083:-.08,.06,.067,.061)
-   filament(shin,[V(),V(.036*s,-.073,rear?-.032:.042),foot.position.clone()],teal,0xb2522b,.047,.029,12)
-   ball(shin,amber,.034*s,-.108,rear?-.066:.069,.045,.026,.046)
-   for(let j=0;j<3;j++){
-    const f=plume(hip,j===1?0xc84022:teal,j===1?amber:sea,'tuft',s,(.066+j*.021)*s,-.08+j*.021,-.014,.195-j*.011,.038,1.26)
-    f.rotation.set(s*1.18,PI/2+s*.124,.146+.236*j,'YZX')
-   }
-   filament(shin,[V(0,-.012,.027),V(s*.026,-.074,.033),V(s*.048,-.082,.058),V(s*.067,-.09,.078)],0xff8d30,ivory,.012,.002,9)
-   ball(hand,0xbb4325,0,-.019,.02,.06,.033,.074)
-   for(let k=-1;k<=1;k++){
-    const z=.143-.029*abs(k)
-    filament(hand,[V(.019*k,-.018,.031),V(.051*k,-.025,.074),V(.061*k,-.022,z)],red,0xe77633,.021,.014,7)
-    filament(hand,[V(.061*k,-.022,z),V(.067*k,-.033,z+.029),V(.071*k,-.065,z+.044)],ivory,amber,.016,.001,7)
-   }
-   solidColorMesh(leg,hip);solidColorMesh(knee,shin);solidColorMesh(fingers,hand)
-   legs.push({leg,knee,foot,s,rear,fingers})
+ const collar=new T.Group(),holder=group(collar,0,0,0)
+ collar.position.y=.019;collar.rotation.y=-PI/2
+ holder.name='YingWings';holder.scale.setScalar(.483)
+ let flap,paws,wing=-1,claw=-1,shoulder,revision=DragonDress.revision
+ function setLook(w,c){
+  if(wing!==w){
+   const prior=flap
+   wing=w;shoulder=w===3?16:w===0?14:15
+   joints[shoulder].add(collar)
+   flap=makeYingWings(w,holder,joints)
+   prior?.dispose()
+   holder.userData.style=w
   }
+  if(claw!==c){
+   paws?.dispose()
+   paws=makeYingClaws(joints,c);claw=c
+  }
+  revision=DragonDress.revision
  }
  const radius=i=>.014+.151*(1-(i/J)**1.94)+.039*exp(-((i-13)**2)/51)+.013*exp(-((i-39)**2)/78)
  for(let i=3;i<J-2;i+=2){
@@ -267,10 +316,11 @@ function makeYinglong(parent=scene){
   plume(q,u%2?sea:blue,u%2?amber:sea,'cover',s,0,.013-.009*u,0,l*.613,.06)
   solidColorMesh(f,q);f.rotation.order='YZX';tails.push({i,f})
  }
- const P=V(),lead=V(),p=V(),normal=V(),charm=rainCharm(root)
+ const P=V(),lead=V(),p=V(),normal=V(),charm=parent===scene?rainCharm(root):null
+ const basis=new T.Matrix4(),up=V(0,1,0)
  const table=Array.from({length:K+1},(_,j)=>[sin(tau*j/K),cos(tau*j/K)])
  const radii=joints.map((_,i)=>radius(i))
- let call=0
+ let call=0,avoid=false
  function path(a,i,v,time){
   const phase=a*6-time*2.74
   const r=4.173+.342*sin(phase)-call*1.13+.184*cos(a*3+.13*time)
@@ -278,33 +328,56 @@ function makeYinglong(parent=scene){
   v.set(r*sin(a),1.61+.326*sin(5.23*a-time*2.93)+lift*(1.77+call*.6)+.13*cos(phase*.63)+call*.68,r*cos(a))
   // Shorter waves travel from the scapula to the tail.
   v.y+=.093*sin(6.4*time-.213*i)*min(1,i/22)+.15*sin(3.9*time-.132*i)*((i/J)**3)
-  if(parent===scene)v.y=skyLane.lift(a,v.y)
+  if(parent===scene)v.y=skyLane.lift(a,v.y,avoid)
   return v
  }
- function update(rehearsal=null,tick=time){
-  const time=tick
+ // The fitting room has a straight flight path and uses the same skeleton,
+ // materials, gesture curves and skinning as the sea and the story reels.
+ function showPath(t,beat,glide){
+  const phase=t*.654,cycle=phase*2.54
+  joints[0].position.set(0,.046*sin(phase*3.3)+.029*sin(beat-1.09)*(1-glide)+call*.071,0)
+  for(let i=1;i<=J;i++){
+   const s=i/J,follow=clamp((s-.16)/.48)
+   const pitch=-.469*cos(s*4.18*PI-.62-.69*sin(cycle-s*3))-.061+.087*follow-.212*call*(1-follow)+.188*follow*sin(cycle-s*5.35)
+   const yaw=(.049+follow*.791)*sin(cycle-s*8.8+1.33)+.079*sin(phase*1.78)
+   joints[i].position.copy(joints[i-1].position).addScaledVector(p.set(-cos(pitch)*cos(yaw),sin(pitch),cos(pitch)*sin(yaw)),.0674)
+  }
+ }
+ function update(rehearsal=null,tick=time,actionTime=tick,display=null){
+  const time=actionTime
   root.visible=parent!==scene||stage>=4
   if(!root.visible)return
+  if(!flap||revision!==DragonDress.revision)setLook(DragonDress.wing,DragonDress.claw)
+  avoid=parent===scene&&rehearsal===null
   if(parent===scene)skyLane.refresh()
+  if(avoid)skyLane.yieldLane(tick)
   const during=rehearsal??(endless&&arch&&arch.waveAt!==undefined?clamp((time-arch.waveAt)/3.7):0)
-  call=sin(PI*during)**2
-  const a=.32*time+.37+.48*call,bank=.157*cos(5*a-time*2.92)+.284*call
-  const beat=3.76*time+.45*sin(time*.74)+1.27*call,glide=max(0,sin(time*.81-.82))**2
-  // March by arc length so diving over a tower cannot stretch the trunk.
-  let angle=a,step=.01528
-  path(a,0,joints[0].position,time)
-  for(let i=1;i<=J;i++){
-   const prev=joints[i-1].position,current=joints[i].position
-   for(let j=0;j<3;j++){
-    path(angle-step,i,current,time)
-    if(j<2)step=clamp(step*.0674/max(.001,prev.distanceTo(current)),.004,.038)
+  call=display?.call??sin(PI*during)**2
+  const a=.32*tick+.37+.48*call,bank=display?.bank??(.157*cos(5*a-tick*2.92)+.284*call)
+  const beat=[3.58,4.116,3.38,3.82][wing]*time+.84
+  const glide=display?.glide??max(0,sin(time*.81-.82))**2
+  const stepSize=.0674
+  if(display)showPath(time,beat,wing===2?1:glide)
+  else{
+   // March by arc length so diving over a tower cannot stretch the trunk.
+   let angle=a,step=.01528
+   path(a,0,joints[0].position,tick)
+   for(let i=1;i<=J;i++){
+    const prev=joints[i-1].position,current=joints[i].position
+    for(let j=0;j<3;j++){
+     path(angle-step,i,current,tick)
+     if(j<2)step=clamp(step*stepSize/max(.001,prev.distanceTo(current)),.004,.038)
+    }
+    angle-=step
    }
-   angle-=step
   }
   for(let i=0;i<=J;i++){
    const g=joints[i]
    lead.subVectors(joints[max(0,i-1)].position,joints[min(J,i+1)].position).add(g.position)
-   g.lookAt(lead);g.rotateZ(.127*cos((a-i*.01528)*5-time*2.92)+bank*.66)
+   // All positions are in root space, including when the reel or fitting
+   // mirror has already rotated the parent. Object3D.lookAt expects world space.
+   g.quaternion.setFromRotationMatrix(basis.lookAt(lead,g.position,up))
+   g.rotateZ(display?.083*cos(time*1.962-i*.14)+bank*.46:.127*cos((a-i*.01528)*5-tick*2.92)+bank*.66)
    for(let j=0;j<=K;j++){
     const r=radii[i],[dx,dy]=table[j]
     p.set(r*dx,r*dy,0).applyQuaternion(g.quaternion).add(g.position)
@@ -318,24 +391,19 @@ function makeYinglong(parent=scene){
    normal.fromBufferAttribute(n,k).add(P.fromBufferAttribute(n,k+K)).normalize()
    n.setXYZ(k,normal.x,normal.y,normal.z);n.setXYZ(k+K,normal.x,normal.y,normal.z)
   }
-  const breath=sin(time*1.86),swoop=sin(beat-.93)*(1-glide)
-  head.rotation.set(.079*sin(time*2.12)+.286*call-.036*swoop,.143*sin(time*1.91)-.214*call+.032*breath,.074*sin(time*2.29)-.12*bank)
+  const breath=sin(time*1.86),swoop=wing===2?0:sin(beat-.93)*(1-glide)
+  if(display)head.rotation.set(Math.asin(lead.set(0,0,1).applyQuaternion(joints[0].quaternion).y)-.043*sin(time*1.923)-.184*call,.091*sin(time*1.583)+.016,-.09*cos(time*1.445))
+  else head.rotation.set(.079*sin(time*2.12)+.286*call-.036*swoop,.143*sin(time*1.91)-.214*call+.032*breath,.074*sin(time*2.29)-.12*bank)
   head.position.y=.013*breath-.015*swoop
   face.scale.set(1+.006*breath,1+.012*breath,1+.013*breath)
   jaw.rotation.z=-.048-.064*max(0,sin(time*1.54))**3-.389*call
   for(let eye of eyes)eye.scale.y=1.23-1.153*max(0,cos(time*1.63-.7))**173
-  for(let flap of wings)flap(.96+.034*sin(beat),beat,glide*.84,bank)
+  const incline=Math.asin(clamp((joints[shoulder+1].position.y-joints[shoulder-1].position.y)/(2*stepSize),-1,1))
+  holder.rotation.z=incline*.709-(wing===1||wing===3?.104:.024)
+  flap(time,beat,glide,bank,call)
+  paws.pose(time*.654,beat,glide,call)
   for(let {s,f,i} of mane){
    f.rotation.set(s*1.227,-s*(PI-.326-.042*sin(i+time*3.81)),.563-i*.175+.095*sin(time*4.93-.653*i)+.062*swoop+.062*call,'YZX')
-  }
-  for(let {leg,knee,foot,s,rear,fingers} of legs){
-   const swing=sin(beat*.76+(rear?PI:0)+s*.71)
-   leg.rotation.x=.36+.291*swing+.43*glide-.29*call
-   leg.rotation.z=s*(.113+.128*cos(beat*.76+s*.71))
-   knee.rotation.x=(rear?.11:.364)-.26*swing+.29*glide
-   foot.rotation.x=.176*sin(time*4+s)+.05-.124*call
-   fingers.rotation.x=.107+.272*(1+sin(beat*.76+s*.71-.58))+.245*glide-.294*call
-   fingers.rotation.y=s*(.113+.116*cos(beat*.76+s*.71-.23))
   }
   for(let {points,rest,s,update,trim} of tendrils){
    for(let i=1;i<points.length;i++){
@@ -347,11 +415,11 @@ function makeYinglong(parent=scene){
    }
    update()
   }
-  charm(head,during)
+  if(charm)charm(head,during)
   for(let {i,f}of tails){
    f.rotation.y=PI+i*(.152+.042*sin(time*3.071)+.052*call)+.257*sin(time*3.4-i*.077)
    f.rotation.z=.195*sin(time*4-i*.312)-.112
   }
  }
- return {update,head,root,joints}
+ return {update,head,root,joints,setLook,get wing(){return wing},get claw(){return claw}}
 }

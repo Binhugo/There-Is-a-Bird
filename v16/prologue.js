@@ -44,6 +44,7 @@ const Prologue=(()=>{
  let lastShot=0,dissolve=-1
  function begin(id,bridge=false){
   part=id;reel=id<0?classic:Reels[id]
+  if(id===5)reel={...reel,lines:reel.lines.map(([at,line])=>[at,DragonDress.describeAscent(line)])}
   const name=id<0?'序':Annals.heading(id)
   box.setAttribute('aria-label','有鸟焉 · '+name)
   $('#dawnMark span').textContent=name

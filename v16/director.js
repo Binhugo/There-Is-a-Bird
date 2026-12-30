@@ -147,7 +147,8 @@ function takeFrame(now){
    dragon.update(call)
    o.track=time*.32
    o.point.copy(dragon.joints[zoom>3.3?6:18].position)
-   $('#actName').textContent=call>0&&call<1?'引雨入海':o.u<.38?'乘云展翼':'回首摆尾'
+   const cruise=dragon.wing===2?'乘风巡海':'乘云展翼'
+   $('#actName').textContent=call>0&&call<1?'引雨入海':o.u<.38?cruise:'回首摆尾'
   }
   $('#actScrub').value=Math.round(o.u*1000)
   if(endless)arch.beaconFrame()

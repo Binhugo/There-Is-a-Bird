@@ -361,10 +361,10 @@ function makeChronicle(o,wash){
   // entire dragon. The two actors always occupy distinct flight corridors.
   const root=dragon.root
   root.rotation.set(0,0,0);root.position.set(0,0,0);root.scale.setScalar(1)
-  root.updateMatrixWorld(true);dragon.update(0,a)
+  root.updateMatrixWorld(true);dragon.update(0,a,.45+t*.84)
   root.rotation.y=PI-phase-.26
   root.scale.setScalar(1.51)
-  const y=1.93+.13*sin(1.37*t)+1.37*exit
+  const y=2.058+.13*sin(1.37*t)+1.37*exit
   const aim=V(1.12+1.8*(1-rise)+2.76*exit,y+.23*(1-rise),-1.14-.64*exit)
   root.position.copy(aim).sub(dragon.joints[0].position.clone().applyQuaternion(root.quaternion).multiplyScalar(1.51))
   light(.67*(1-exit));rain(t,.57*(1-exit))

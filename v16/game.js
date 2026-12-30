@@ -315,6 +315,7 @@ function planFlight(){
  }
  airway.set(raw)
  end.y=max(end.y,airway[pathSteps])
+ if(stage>=4)skyLane.reserve()
 }
 function flightHeight(r){
  const t=r*pathSteps,i=min(pathSteps-1,floor(t)),a=sin(PI*r)*easeWing(min(r,1-r)/.15)

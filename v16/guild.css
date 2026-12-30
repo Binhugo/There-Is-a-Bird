@@ -288,3 +288,89 @@ nav #wardrobe:hover{background:#247769}
  nav .glass:not(.icon),nav #wardrobe{padding-inline:6px;font-size:12px}
  nav #wardrobe i{display:none}
 }
+
+/* A shared fitting-room switch keeps the dragon visible on small screens. */
+.fittingTabs{display:flex;gap:2px;padding:3px;border-radius:20px;background:#e6e6d3}
+.harbor .fittingTabs button{background:none;color:#375b53;min-height:29px;border-radius:18px;padding:4px 15px;font-weight:600;white-space:nowrap}
+.harbor .fittingTabs button[aria-pressed=true]{color:#fff8d4;background:#1d635b;box-shadow:0 1px 3px #3a48242b}
+.dragonRoom .dressingGrid{grid-template-columns:51% minmax(0,1fr);align-items:start}
+.dragonRoom .mirror{display:block}
+.dragonRoom .modelStage{aspect-ratio:1.37;background:radial-gradient(ellipse at 55% 40%,#e4e7b3 0%,#7eb6a2 41%,#296b69 76%,#104449)}
+.dragonRoom .modelMoon{width:57%;top:45%}
+.dragonRoom .poseBar{gap:4px}
+.dragonRoom .poseBar button{flex:1;min-height:34px;padding:5px}
+.dragonRoom .windowTag{color:#fffae2;font-size:12px}
+.dragonOptions .dressHeading{margin:9px 0 6px}
+.dragonOptions .fitFoot{margin-top:14px}
+.dragonOptions .fitFoot span{flex:1;font-size:13px;color:#28625a;font-weight:600}
+.dragonCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.harbor .dragonCards button{display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(140deg,#fffef6,#efe3ca);border:1px solid var(--line);border-radius:12px;position:relative;padding:5px 1px 7px;letter-spacing:0;line-height:1.3}
+.harbor .dragonCards button.selected:after{content:'✓';border-radius:50%;width:17px;height:17px;line-height:17px;background:#1b6858;color:#fff6cb;position:absolute;right:3px;top:3px;font-size:12px}
+.dragonCards img{display:block;width:94%;height:clamp(45px,7.7vh,68px);object-fit:contain;filter:drop-shadow(1px 3px 2px #5f39202c)}
+.dragonCards b{font-size:15px;font-weight:600}
+.dragonCards small{font-size:11px}
+.harbor .dragonHelp{font-size:13px;color:#6a735d;line-height:1.6;margin:12px 0 0}
+@media(max-width:760px){
+ .dragonRoom .dressingGrid{grid-template-columns:100%;gap:0}
+ .dragonRoom .mirror{margin-top:0}
+ .dragonRoom .modelStage{aspect-ratio:1.83;margin:0;min-height:0;max-height:33vh}
+ .dragonRoom .poseBar{padding:4px 0}
+ .dragonOptions .dressHeading{margin:4px 0}
+ .dragonOptions .fitFoot{margin-top:10px}
+ .dragonCards img{height:clamp(39px,6.4vh,60px)}
+ .dragonCards b{font-size:14px}
+ .dragonCards small{font-size:10px}
+}
+@media(max-width:500px){
+ .harbor .fittingTabs button,.harbor .dressTop #findSeals{padding:4px 8px;font-size:12px}
+ .harbor .dressTop #findSeals{gap:3px}
+ .dressTop .sealMark{width:17px;height:17px}
+ .dragonRoom .dressingGrid{gap:0}
+ .dragonOptions .fitFoot span{font-size:11px;letter-spacing:0}
+ .dragonRoom .fitFoot button{font-size:13px;padding-inline:10px}
+ .dragonRoom .mirror{top:55px}
+}
+@media(max-width:365px){
+ .harbor .fittingTabs button,.harbor .dressTop #findSeals{padding:3px 6px}
+ .dressTop .sealMark,.dragonCards small{display:none}
+ .dragonOptions .fitFoot span{font-size:10px}
+ .dragonRoom .poseBar button{min-height:29px}
+}
+
+
+/* Short windows still leave the model in sight beside the controls. */
+@media(max-width:760px),(max-height:670px){
+ #panel:has(.dragonRoom) .content{padding-top:9px;padding-bottom:12px}
+ #panel:has(.dragonRoom) .dialogHead{padding-block:7px}
+ #panel:has(.dragonRoom) .dialogHead small{display:none}
+ .dragonRoom .dragonChoices{padding:0;margin:0 0 7px}
+ .dragonOptions .fitFoot{margin-top:6px}
+ .dragonRoom .poseBar{padding-block:3px}
+ .dragonRoom .modelStage{width:100%}
+ .dragonRoom .mirror{top:49px}
+ .dragonRoom .windowTag{font-size:10px;letter-spacing:0}
+ .harbor .dragonHelp{margin-top:6px;font-size:12px}
+}
+@media(max-height:700px) and (max-width:575px){
+ .dragonRoom .mirror{position:sticky;z-index:1;top:46px;background:#fdf7e8}
+ .dragonRoom .modelStage{max-height:24vh}
+ .dragonCards img{height:34px}
+ .dragonRoom .dragonCards small{display:none}
+ .dragonRoom .dressHeading b{font-size:14px}
+}
+@media(max-height:510px) and (min-width:576px){
+ #panel:has(.dragonRoom){width:min(960px,96vw);max-height:96vh}
+ #panel:has(.dragonRoom) .dialogHead{padding:4px 12px}
+ #panel:has(.dragonRoom) h2{font-size:18px}
+ #panel:has(.dragonRoom) .content{padding:4px 12px 10px}
+ .dragonRoom .dressingGrid{grid-template-columns:45% minmax(0,1fr);gap:12px}
+ .dragonRoom .mirror{position:sticky;top:44px;margin:0}
+ .dragonRoom .modelStage{margin:0;max-height:calc(96vh - 128px);min-height:140px;aspect-ratio:1.63}
+ .dragonRoom .dragonCards small,.dragonRoom .windowTag{display:none}
+ .dragonCards img{height:clamp(30px,10vh,50px)}
+ .dragonRoom .dressHeading{margin:1px 0}
+ .dragonRoom .dressHeading b,.dragonRoom .dragonCards b{font-size:13px}
+ .dragonOptions .fitFoot span{font-size:11px}
+ .harbor .dragonCards button{padding:3px}
+ .dragonRoom .poseBar button{padding-inline:3px;font-size:12px}
+}
