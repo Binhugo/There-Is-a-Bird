@@ -28,6 +28,7 @@ run(async({p,ev,shot,open,assert})=>{
   return journal.steps.map(e=>e[3])
  })
  assert.deepEqual(res,[3.65,3.65,1.62,8.6])
+ if(await ev(()=>Prologue.active||Prologue.pending))await p.click('#skipPrologue')
  let bytes=await ev(()=>[localStorage.getItem(key).length,snapshot().length])
  console.log('ordered materials',res,'packed size / export',bytes)
  assert(bytes[0]<bytes[1]/3)

@@ -155,7 +155,7 @@ const birdShade=shadow(scene,0,0,0,.48,.24,shadeMat.clone())
 const cargo=mesh(scene,stoneGeo,orePaint(0x977a60),0,0,0,.129,.106,.117),end=V(),start=V()
 let duration=1,heading=0,fall=0,landed=false,waterHit=false
 const helper=makeBird();helper.pivot.scale.setScalar(.51)
-const pebble=poly(helper.grip,0xb08c71,0,0,0,.17,.14,.16)
+const pebble=poly(helper.grip,0xb08c71,0,0,0,.129,.106,.117)
 function change(s,d){phase=s;timer=0;duration=d}
 function releaseAt(o,y){
  const drift=clamp(1-fall/.196)**2
@@ -163,6 +163,136 @@ function releaseAt(o,y){
 }
 function easeWing(t){t=clamp(t);return t*t*(3-2*t)}
 function angleBlend(a,b,t){return a+Math.atan2(sin(b-a),cos(b-a))*easeWing(t)}
+// Stand on the open lip of the rock, facing across the cove. The old
+// orientation put the tail fan inside the flowering tree behind the roost.
+const mainPerch={x:.21,z:.16,yaw:.40},perchSites=new WeakMap()
+function perchAt(out){
+ const s=endless&&arch&&(arch.ox||arch.oz)?arch.sectors.get(OR.key(...arch.center)):null
+ const seat=s?.rocks?islePerch(s.rocks.geometry):mainPerch
+ if(out)out.set(nest.x+seat.x,nest.y+.028,nest.z+seat.z)
+ return seat.yaw
+}
+// Outer islands can have a different tree or cliff beside each landing.
+// Once per island, fit the folded wings, long tail and beak onto the planks.
+function islePerch(geometry){
+ let seat=perchSites.get(geometry)
+ if(seat)return seat
+ const grid=canopyGrid(geometry),cx=Math.round(nest.x*5)+32,cz=Math.round(nest.z*5)+32
+ let best=Infinity
+ for(const z of [.227,.115,0])for(const x of [0,-.106])for(const yaw of [.58,.8,.4,1.04,1.26,.1,1.5,-1.53,-1.84,-2.21,-2.67]){
+  let score=.001*abs(.58-yaw)+.006*(abs(x)+abs(.227-z))
+  if(score>=best)continue
+  const c=cos(yaw),s=sin(yaw)
+  for(let j=cz-9;j<=cz+9;j++)for(let k=cx-9;k<=cx+9;k++){
+   const h=grid[j*65+k]-nest.y
+   if(h<.16)continue
+   const dx=(k-32)/5-nest.x-x,dz=(j-32)/5-nest.z-z
+   const along=dx*c-dz*s,side=abs(dx*s+dz*c)
+   if(along>1.14||along<-1.6||side>.52)continue
+   score+=max(0,h-(along<-.5?.19:.06))*(.56-side)
+  }
+  if(score<best){best=score;seat={x,z,yaw}}
+ }
+ perchSites.set(geometry,seat)
+ return seat
+}
+// Baked scenery includes trees which aren't in the player's grove. Cache a
+// small skyline grid (5 samples per world unit) per mesh. Unloaded sectors can be garbage-collected.
+const flightFields=new WeakMap()
+function canopyGrid(geometry){
+ let heights=flightFields.get(geometry)
+ if(heights)return heights
+ heights=new Float32Array(65*65)
+ const p=geometry.attributes.position
+ for(let i=0;i<p.count;i++){
+  const y=p.getY(i)
+  if(y<=0)continue
+  const k=Math.round(p.getX(i)*5)+32+65*(Math.round(p.getZ(i)*5)+32)
+  heights[k]=max(heights[k],y)
+ }
+ flightFields.set(geometry,heights)
+ return heights
+}
+function canopyTop(data,x,z,radius,h){
+ const u=x*5+32,v=z*5+32
+ for(let j=max(0,floor(v-radius));j<=min(64,v+radius);j++)for(let k=max(0,floor(u-radius));k<=min(64,u+radius);k++){
+  const y=data[j*65+k]
+  if(y<=h)continue
+  const d=(j-v)**2+(k-u)**2
+  if(d<radius*radius)h=max(h,y*easeWing((radius-sqrt(d))/3))
+ }
+ return h
+}
+// A companion can be on the other side of a canopy from the main bird.
+function clearCompanion(p){
+ let y=max(p.y-.41,skyLane.above(p.x,p.z))
+ function sample(mesh,x,z){
+  if(mesh&&abs(p.x-x)<7.3&&abs(p.z-z)<7.3)y=canopyTop(canopyGrid(mesh.geometry),p.x-x,p.z-z,6,y)
+ }
+ if(fixedScene.visible)sample(fixedScene,fixedScene.position.x,fixedScene.position.z)
+ if(endless)for(const s of arch.sectors.values())sample(s.rocks,s.lx,s.lz)
+ p.y=max(p.y,y+.41)
+}
+const takeoff=V(),airway=new Float32Array(97)
+let flightCourse=0,perchHeading=0,pathSteps=0
+function planFlight(){
+ skyLane.refresh()
+ perchHeading=perchAt(takeoff)
+ flightCourse=-Math.atan2(job.z-takeoff.z,job.x-takeoff.x)
+ const reach=job.twig?.738:.86
+ end.set(job.x-cos(flightCourse)*reach,skyLane.above(job.x,job.z)+.68,job.z+sin(flightCourse)*reach)
+ const dx=end.x-takeoff.x,dz=end.z-takeoff.z
+ const near=(x,z,m)=>x>=min(takeoff.x,end.x)-m&&x<=max(takeoff.x,end.x)+m&&z>=min(takeoff.z,end.z)-m&&z<=max(takeoff.z,end.z)+m
+ const fields=[]
+ function include(m,x,z){
+  if(m&&near(x,z,9.2))fields.push({data:canopyGrid(m.geometry),x,z})
+ }
+ if(fixedScene.visible)include(fixedScene,fixedScene.position.x,fixedScene.position.z)
+ if(endless)for(const s of arch.sectors.values())include(s.rocks,s.lx,s.lz)
+ const peaks=skyLane.peaks.filter(p=>near(p.x,p.z,3.6))
+ const bed=H(job.x,job.z)
+ // Account for the new obstacle before the turn, not only on the next trip.
+ peaks.push({x:job.x,z:job.z,y:job.twig?bed+1.02:min(1.2,bed+liftPower(job.type)),r:.31})
+ function clearance(x,z){
+  let h=max(sea.uniforms.surge.value,H(x,z))
+  for(let j=0;j<8;j++)h=max(h,H(x+.86*cos(j*PI/4),z+.86*sin(j*PI/4)))
+  for(const p of peaks){
+   const a=p.x-x,b=p.z-z,d=a*a+b*b
+   if(d<(p.r+1.85)**2)h=max(h,p.y*easeWing((p.r+1.85-sqrt(d))/.66))
+  }
+  for(const f of fields)h=canopyTop(f.data,x-f.x,z-f.z,9,h)
+  return h+.54
+ }
+ end.y=max(end.y,clearance(end.x,end.z))
+ // Sample the swept wings on both curves before launch. Dilate then smooth
+ // the profile so the bird climbs before a roof and never snaps to its eave.
+ pathSteps=clamp(Math.ceil(hypot(dx,dz)*5),30,96)
+ const raw=new Float32Array(pathSteps+1)
+ for(let i=0;i<=pathSteps;i++){
+  const u=i/pathSteps,w=easeWing(u),x=takeoff.x+dx*w,z=takeoff.z+dz*w
+  const r=sin(PI*u)**2*.22
+  raw[i]=max(clearance(x+.16*r*dz,z-.16*r*dx),clearance(x-.26*r*dz,z+.26*r*dx))
+ }
+ for(let i=0;i<=pathSteps;i++){
+  let h=0
+  for(let j=max(0,i-3);j<=min(pathSteps,i+3);j++)h=max(h,raw[j])
+  airway[i]=h
+ }
+ for(let i=0;i<=pathSteps;i++){
+  let total=0
+  for(let j=-3;j<=3;j++)total+=airway[clamp(i+j,0,pathSteps)]
+  raw[i]=total/7
+ }
+ airway.set(raw)
+ end.y=max(end.y,airway[pathSteps])
+}
+function flightHeight(r){
+ const t=r*pathSteps,i=min(pathSteps-1,floor(t)),a=sin(PI*r)*easeWing(min(r,1-r)/.15)
+ const floorY=airway[i]+(airway[i+1]-airway[i])*(t-i)
+ const y=takeoff.y+(end.y-takeoff.y)*easeWing(r)+a*1.08
+ const extra=max(0,floorY-y)+.065*clamp(1-abs(floorY-y)/.26)**2
+ return y+extra*easeWing(r/.344)*easeWing((1-r)/.14)
+}
 bird.pivot.rotation.order=helper.pivot.rotation.order='YZX'
 function flight(dt){
  nextZone()
@@ -170,41 +300,34 @@ function flight(dt){
  timer+=dt*(endless?arch.speed():chart?1.64:blessState<0?1.94:unlocked[0]?1.65:plants.length>=3?1.27:1)
  let u=clamp(timer/duration),ease=u*u*(3-2*u),fly=0,bow=0,carry=0,glide=0,bank=0
  if(phase==='idle'){
- bird.pivot.rotation.z=0;bird.pivot.rotation.x=0;birdPos.copy(nest);heading=-.46
- if(order&&!mound&&dequeue()){clearPreview();
+ bird.pivot.rotation.z=0;bird.pivot.rotation.x=0;heading=perchAt(birdPos)
+ if(order&&!mound&&dequeue()){clearPreview()
  provision(job)
- skyLane.refresh()
- end.set(job.x,skyLane.above(job.x,job.z)+.68,job.z)
- heading=-Math.atan2(end.z-nest.z,end.x-nest.x)
- const reach=job.twig?.718:.813
- end.x-=cos(heading)*reach;end.z+=sin(heading)*reach
- end.y=max(end.y,skyLane.above(end.x,end.z)+.54)
- change('pick',.38)
+ planFlight()
+ change('pick',.38);u=0
  }
  }else if(phase==='pick'){
- bow=sin(PI*u);carry=u>.48?1:0;fly=easeWing((u-.58)/.42)
+ bow=sin(PI*u)**2;carry=u>.48?1:0
  if(u===1){change('out',.58+nest.distanceTo(end)*.092);tone(870,.12,.016,1420)}
  }else if(phase==='out'||phase==='back'){
  let back=phase==='back'
- fly=back?easeWing((1-u)*5.3):1;carry=back?0:1
- birdPos.lerpVectors(back?end:nest,back?nest:end,ease)
- const arc=sin(u*PI)
- const overRidge=job.x<-2.1||job.z<-2.1&&job.x<-.24
- birdPos.y+=arc*(.91+(overRidge?2.89:.17))
- const offset=(back?-.26:.16)*arc
- birdPos.x+=(end.z-nest.z)*offset*.22;birdPos.z-=(end.x-nest.x)*offset*.22
- const course=-Math.atan2(end.z-nest.z,end.x-nest.x)
- glide=clamp((nest.distanceTo(end)-1.8)*.31)*easeWing((u-.17)*5)*easeWing((.864-u)*5)
- bank=(back?.36:-.254)*sin(tau*u)-.088*arc
- birdPos.y+=max(0,skyLane.above(birdPos.x,birdPos.z)+.398-birdPos.y)*easeWing(arc*4.12)
- bird.pivot.rotation.z=.194*sin(tau*u)+.082*arc
+ const r=back?1-u:u,arc=sin(u*PI)
+ fly=easeWing((r-.098)/.236);carry=back?0:1
+ birdPos.lerpVectors(back?end:takeoff,back?takeoff:end,ease)
+ const offset=(back?-.26:.16)*arc*arc*.22
+ birdPos.x+=(end.z-takeoff.z)*offset;birdPos.z-=(end.x-takeoff.x)*offset
+ birdPos.y=flightHeight(r)
+ glide=clamp((takeoff.distanceTo(end)-1.8)*.31)*easeWing((u-.17)*5)*easeWing((.864-u)*5)
+ bank=fly*((back?.36:-.254)*sin(tau*u)-.088*arc)
+ bird.pivot.rotation.z=fly*(.194*sin(tau*u)+.082*arc)
  bird.pivot.rotation.x=bank
- heading=back?angleBlend(course+PI+.244*arc,-.46,(u-.783)/.217):course-.17*arc
+ const turn=(r-.192)/.25
+ heading=angleBlend(perchHeading,back?flightCourse+PI:flightCourse,turn)+(back?.244:-.17)*arc*easeWing(turn)
  if(u===1){
  if(back){
  if(building===null&&!autoAward&&!zone&&!pen&&!job.zone&&!order&&((auto&&meter.hidden)||held?.sent&&!held.drag)&&!job.twig&&H(job.x,job.z)<.88&&!twig)order=job
  change('idle',1)
- }else{change('drop',.74);landed=waterHit=false;fall=0;bird.grip.getWorldPosition(start)}
+ }else{change('drop',.74);landed=waterHit=false;fall=0}
  }
  }else{
  fly=1;bow=.24*sin(u*PI);fall+=dt
@@ -213,7 +336,7 @@ function flight(dt){
  if(!job.twig){
  releaseAt(cargo,y);cargo.rotation.z+=dt*6
  if(y<=sea.uniforms.surge.value&&bed<sea.uniforms.surge.value&&!waterHit){impact(job.x,job.z,job.type);waterHit=fall}
- }else branch.position.y=-7.7*fall*fall
+ }
  if(y<=bed+.055&&!landed){
  landed=true
  if(job.twig){
@@ -222,42 +345,48 @@ function flight(dt){
  }else{build(job.x,job.z,job.type);if(bed>=0)tone(222,.14)}
  }
  const turn=easeWing((u-.37)/.63)
- heading=-Math.atan2(end.z-nest.z,end.x-nest.x)+PI*turn
+ heading=flightCourse+PI*turn
  bank=.43*sin(turn*PI)
  bird.pivot.rotation.x=bank;bird.pivot.rotation.z=.091*sin(turn*PI)
  birdPos.copy(end);birdPos.y+=.136*sin(turn*PI)
  if(u===1&&landed)change('back',duration+.16+nest.distanceTo(end)*.067)
  }
- if(phase==='drop'&&fall<.2)bow=.37*sin(PI*fall/.2)
+ if(phase==='drop')bow=max(bow,.37*sin(PI*clamp(fall/.2)))
  const angle=heading-bird.pivot.rotation.y
- bird.pivot.rotation.y+=Math.atan2(sin(angle),cos(angle))*min(1,dt*13)
+ bird.pivot.rotation.y+=Math.atan2(sin(angle),cos(angle))
  beat+=dt*(phase==='out'?13:phase==='back'?14:16)*(1-glide*.67)/sqrt(rate)
  const jaw=phase==='drop'?easeWing(1-fall/.109):phase==='pick'?easeWing((u-.321)/.169):carry
  bird.pose(time,fly,beat,bow,jaw,job?.twig,glide,bank)
+ if(phase==='drop'&&!fall)bird.grip.getWorldPosition(start)
  const land=max(0,H(birdPos.x,birdPos.z))
- birdShade.position.set(birdPos.x,phase==='idle'||phase==='pick'?nest.y+.034:land+.04,birdPos.z)
+ birdShade.position.set(birdPos.x,phase==='idle'||phase==='pick'?birdPos.y+.005:land+.04,birdPos.z)
  birdShade.material.opacity=.26/(1+max(0,birdPos.y-land)*.72)
  birdShade.rotation.z=bird.pivot.rotation.y
  birdShade.scale.y=.22+.43*fly
  stone.visible=!!carry&&!job?.twig
  branch.visible=!!job?.twig&&(!!carry||phase==='drop'&&!landed)
- if(phase==='drop'&&job.twig){
- if(branch.parent!==scene)scene.add(branch)
+ if(phase==='drop'&&fall>0&&job.twig){
+ if(branch.parent!==scene)scene.attach(branch)
  releaseAt(branch,start.y-7.7*fall*fall)
 }else{
- if(branch.parent!==bird.grip)bird.grip.add(branch)
+ if(branch.parent!==bird.grip){bird.grip.add(branch);branch.quaternion.identity()}
  branch.position.set(0,0,0)
 }
- cargo.visible=phase==='drop'&&!job.twig&&!landed
+ cargo.visible=phase==='drop'&&fall>0&&!job.twig&&!landed
  flightCompanion(time,fly,bank)
+ if(travellingCourt.visible)clearCompanion(travellingCourt.position)
  if(helper.pivot.visible){
- helper.pivot.position.copy(birdPos).add(V(-.53,.37,-.53));helper.pivot.rotation.copy(bird.pivot.rotation);helper.pose(time,fly,beat*1.27,bow,carry,false,glide,bank);pebble.visible=stone.visible
+ const p=helper.pivot.position
+ p.copy(birdPos);p.x-=.26+.52*fly;p.z+=.86+.81*fly
+ p.y+=.44+.44*fly;clearCompanion(p)
+ helper.pivot.rotation.copy(bird.pivot.rotation);helper.pose(time,fly,beat*1.27,bow,carry,false,glide,bank);pebble.visible=stone.visible
  }
  if(phase!=='idle'&&job)mark(job.x,job.z);else if(order)mark(order.x,order.z);else if(job)mark(job.x,job.z)
  marker.scale.setScalar(.95+.085*sin(time*4));arrow.position.copy(marker.position);arrow.position.y+=.31+.07*sin(time*4)
  marker.visible=arrow.visible=!!order||phase!=='idle'||(!twig&&!free&&!chart&&stage<2&&building===null)
 }
 function frame(now){
+ if(!Prologue.active)Prologue.dispatch()
  if(Prologue.active){last=now;Prologue.frame(now);requestAnimationFrame(frame);return}
  if(focusTake){takeFrame(now);requestAnimationFrame(frame);return}
 
@@ -266,7 +395,7 @@ function frame(now){
  if((paused||document.querySelector('dialog[open]'))&&!held&&Math.abs(last-(frame.idle||0))<120){requestAnimationFrame(frame);return}
  frame.idle=now
  if(!paused&&!document.querySelector('dialog[open]')){
- time+=dt;age+=dt;if(endless)arch.pulse(dt);for(let n=0;n<rate;n++){drawNow=n===rate-1;flight(dt);evolve(dt);if(panel.open)break}
+ time+=dt;age+=dt;if(endless)arch.pulse(dt);for(let n=0;n<rate;n++){drawNow=n===rate-1;flight(dt);evolve(dt);if(panel.open||Prologue.pending&&phase==='idle')break}
  }
  skyTime();streamFlow(time);animateWorld();animateIsle();drawTrace();animateNature();animateLots();details();camera(dt);drawZone();showPins();if(endless)arch.frame();if(frameMode)hideMarkers();if(autoAward&&phase==='idle'&&!mound&&!panel.open&&!frameMode){autoAward=false;if(result.main)islandReport(true)}renderer.render(scene,cam);requestAnimationFrame(frame)
 }

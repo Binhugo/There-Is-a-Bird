@@ -56,7 +56,6 @@ function provision(entry){
  }
  for(const o of [stone,cargo,pebble]){
   applyMineral(o,kind)
-  if(o===pebble)o.scale.multiplyScalar(1.37)
  }
 }
 function paint(hex){

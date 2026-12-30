@@ -145,9 +145,10 @@ const Annals=(()=>{
   const count=storyRank()+2
   const rows=chapters.map(([num,title,goal],i)=>{
    const ready=i<count
-   return `<button data-annal="${i}" ${ready?'onclick="Annals.read('+i+')"':'disabled'}>
+   const movie=ready?`<button class="seeReel" data-reel="${i}" aria-label="播放《${title}》" onclick="Prologue.chapter(${i})">${badge('play')}动画</button>`:''
+   return `<div class="annalsRow"><button data-annal="${i}" ${ready?'onclick="Annals.read('+i+')"':'disabled'}>
     <span>${num}</span><b>${title}</b>
-    <span>${ready?'阅读':goal}</span>${ready?'<span aria-hidden="true">›</span>':lock}</button>`
+    <span>${ready?'阅读':goal}</span>${ready?'<span aria-hidden="true">›</span>':lock}</button>${movie}</div>`
   }).join('')
   dialogView('有鸟焉','山海册　·　故事全卷　'+count+' / 7',`
    <div id="annalsIndex">
@@ -158,7 +159,7 @@ const Annals=(()=>{
     </div>
     <div class="annalsRows">${rows}</div>
    </div>
-   <div class="annalsFoot">${back}<button id="annalsReplay" onclick="Prologue.replay()">${badge('play')}重看开场</button></div>
+   <div class="annalsFoot">${back}<button id="annalsReplay" onclick="Prologue.replay()">${badge('play')}重看精简开场</button></div>
    ${count<7?'<p class="annalsHint">在「山海纪事」中每完成一愿，便可解锁下一章。</p>':''}`,true)
   panel.querySelector('[data-annal]').focus({preventScroll:true})
  }
@@ -170,6 +171,7 @@ const Annals=(()=>{
   const paragraphs=body.split('\n').map(line=>'<p'+(line.startsWith('「')?' class="annalsVoice"':'')+'>'+line+'</p>').join('')
   dialogView(title,'有鸟焉　·　'+num+'　'+(i+1)+' / 7',`
    <div class="annalsPage">
+    <button id="playThisChapter" onclick="Prologue.chapter(${i},true)">${badge('play')}观看本章动画</button>
     <article id="annalsText" tabindex="-1" aria-label="${num}　${title}" ${last?'class="annalsEnd"':''}>${paragraphs}</article>
     <div class="annalsFoot">
      <button id="annalsPrev" ${i?'onclick="Annals.read('+(i-1)+')"':'disabled'}>上一章</button>
@@ -189,5 +191,5 @@ const Annals=(()=>{
    }
   }
  }
- return {entry,open,read,reveal}
+ return {entry,open,read,reveal,heading:i=>chapters[i].slice(0,2).join(" · ")}
 })()

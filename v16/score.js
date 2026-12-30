@@ -12,14 +12,14 @@ const Score=(()=>{
   if(Array.isArray(prev)&&prev.length===5)cursor=prev.map(n=>Number.isFinite(n)&&n>=0?n:0)
  }catch{}
  let master,voice=null,opening=-1,request=0,desired=-1,since=0,started=false,departing=false,failed=false,hideTimer
- let cinematic=false
+ let cinematic=null,filmPaused=false
  const cues=[0,0,0,0,0]
  function attach(i,str){files[i]=str}
  const vol=()=>enabled?Math.pow(level/100,1.45)*.68:0
  function cue(id,seconds=16){cues[id]=performance.now()+seconds*1000}
  function sceneId(){
   const now=performance.now()
-  if(cinematic)return 0
+  if(cinematic)return cinematic.id
   if(pin>=0)return pin
   if(watch||focusTake?.kind==='dragon'||now<cues[2])return 2
   if(frameMode||replaying)return 4
@@ -37,7 +37,7 @@ const Score=(()=>{
   return free?1:0
  }
  function remember(){
-  if(voice)cursor[voice.id]=position(voice)
+  if(voice&&!voice.film)cursor[voice.id]=position(voice)
   try{sessionStorage.setItem(memory,JSON.stringify(cursor))}catch{}
  }
  function position(v){return (v.offset+Math.max(0,sound.currentTime-v.start))%v.duration}
@@ -58,7 +58,7 @@ const Score=(()=>{
  }
  function release(dt){
   if(!voice)return
-  const v=voice;voice=null;cursor[v.id]=position(v)
+  const v=voice;voice=null;if(!v.film)cursor[v.id]=position(v)
   curve(v.bus,false,dt)
   v.source.onended=()=>{v.source.disconnect();v.bus.disconnect()}
   v.source.stop(sound.currentTime+dt+.02)
@@ -90,13 +90,13 @@ const Score=(()=>{
    for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j)
    const buffer=await sound.decodeAudioData(bytes.buffer)
    if(token!==request||departing||!enabled||!level||document.hidden||id!==sceneId())return
-   const source=sound.createBufferSource(),bus=sound.createGain(),offset=cursor[id]%buffer.duration
+   const source=sound.createBufferSource(),bus=sound.createGain(),offset=(cinematic?.offset??cursor[id])%buffer.duration
    source.buffer=buffer;source.loop=true;source.loopStart=0;source.loopEnd=buffer.duration
    bus.gain.value=0;source.connect(bus);bus.connect(master)
-   const dt=voice?2.8:1.25
+   const dt=cinematic?.fade??(voice?2.8:1.25)
    source.start(0,offset)
    release(dt)
-   voice={source,bus,id,offset,start:sound.currentTime,duration:buffer.duration}
+   voice={source,bus,id,offset,start:sound.currentTime,duration:buffer.duration,film:!!cinematic}
    curve(bus,true,dt);failed=false
   }catch{if(token===request)failed=true}
   finally{if(token===request){opening=-1;refresh()}}
@@ -111,7 +111,7 @@ const Score=(()=>{
   refresh()
  }
  function wake(){
-  if(!started||departing||document.hidden||!(enabled&&level||effects&&fx))return
+  if(!started||departing||document.hidden||filmPaused||!(enabled&&level||effects&&fx))return
   if(!sound){
    try{
     const C=window.AudioContext||window.webkitAudioContext
@@ -145,15 +145,22 @@ const Score=(()=>{
   departing=true;remember();gainTo(master,0,.38)
   return new Promise(done=>setTimeout(done,400))
  }
- // The film borrows the opening of the first cue, leaving the saved song and volume alone.
- function prologue(on){
-  cinematic=on
+ // Film starts and crossfades share the soundtrack clock. Keep the player's
+ // pinned track and its place in the loop independent of the chapter cue.
+ function prologue(on,id=0,offset=0,fade=1.25){
+  cinematic=on?{id,offset,fade}:null
   request++;opening=-1;failed=false
-  if(on){
-   if(voice?.id===0)release(.7)
-   cursor[0]=0
+  if(on&&voice?.id===id)release(.74)
+  if(!on&&voice?.film){
+   if(voice.id===sceneId()&&pin<0)voice.film=false
+   else if(voice.id===sceneId())release(.74)
   }
   if(started){wake();sync(true)}
+ }
+ function hold(on){
+  filmPaused=on
+  if(on&&sound?.state==='running')sound.suspend().catch(()=>{})
+  if(!on)wake()
  }
  function init(){
   started=true;muted=!effects||!fx
@@ -177,5 +184,5 @@ const Score=(()=>{
   setInterval(()=>sync(),240)
   wake();refresh()
  }
- return {attach,init,prologue,leave,cue,sceneId,fxVolume:()=>fx/100,status:()=>({id:voice?.id??-1,auto:pin<0,enabled,level,effects,fx,opening,failed,offset:voice?position(voice):0,loop:voice?.source.loop??false,duration:voice?.duration??0,gain:voice?.bus.gain.value??0})}
+ return {attach,init,prologue,hold,leave,cue,sceneId,fxVolume:()=>fx/100,status:()=>({id:voice?.id??-1,auto:pin<0,enabled,level,effects,fx,opening,failed,offset:voice?position(voice):0,loop:voice?.source.loop??false,duration:voice?.duration??0,gain:voice?.bus.gain.value??0})}
 })()

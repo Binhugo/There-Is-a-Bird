@@ -23,3 +23,16 @@ body.inPrologue > :not(#seaCanvas,#prologue,script){visibility:hidden!important}
 #dawnTrack div:after{content:'';position:absolute;right:0;top:-2px;width:5px;height:5px;background:#fff6c4;transform:rotate(45deg);box-shadow:0 0 6px #fed294}
 @media(max-aspect-ratio:1/1){#prologue{--cap:clamp(19px,5.2vw,34px)}#dawnCaption{padding:0 7%;bottom:13%}}
 @media(max-height:490px){#prologue{--cap:clamp(17px,3vw,23px)}#dawnCaption{bottom:8%}#dawnTrack{bottom:12px}#dawnCaption:before{line-height:1.35}}
+
+#dawnWash{position:absolute;inset:0;pointer-events:none;background:#001f40;mix-blend-mode:multiply}
+#filmPause{position:absolute;left:var(--rim);bottom:calc(max(25px,var(--rim)) + env(safe-area-inset-bottom));transform:translateY(50%);font-family:"Microsoft YaHei",sans-serif;min-width:40px;min-height:40px;padding:0;background:#0d343781;color:#fff4cc;border:1px solid #fff4cc6b}
+#filmPause svg{width:15px;height:15px}
+#prologue[data-film] #dawnMark{font-size:clamp(15px,3.5vw,22px);text-shadow:0 1px 3px #103e42,0 1px 6px #0b363e}
+#prologue[data-film] #dawnCaption{--cap:clamp(20px,min(2.9vw,4.35vh),42px)}
+@media(max-width:560px){
+ #prologue[data-film] #dawnMark:after{display:none}
+ #prologue #dawnTrack{left:22%;right:10%;bottom:calc(28px + env(safe-area-inset-bottom))}
+ #prologue #filmPause{bottom:calc(28px + env(safe-area-inset-bottom))}
+ #prologue[data-film] #skipPrologue{min-height:39px;padding:0 11px;font-size:14px;gap:4px}
+}
+@media(max-height:520px){#filmPause{left:16px;transform:none;bottom:10px;min-height:35px;min-width:35px}#prologue[data-film] #dawnCaption{font-size:clamp(17px,3.3vw,22px)}}

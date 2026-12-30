@@ -60,8 +60,8 @@ function updateStory(){
  $('#route').hidden=!guide.visible
  if(guide.visible)$('#route').innerHTML='<button class="on" onclick="lead()">引路　'+(reached+1)+' / 8</button>'
  if(ready&&before!==stage&&!free&&version>=7){
- if(stage===4||stage===5)Score.cue(2,22)
- if(stage===5){if(!zone){continuous(false);order=null;}clearTimeout(toast);$("#note").style.opacity=0;setTimeout(()=>showBook(true),20)}
+ Prologue.advance(before,stage)
+ if(stage===5){if(!zone){continuous(false);order=null;}clearTimeout(toast);$("#note").style.opacity=0}
  else notice(tale[stage][0]+' · '+tale[stage][1])
  }
 }

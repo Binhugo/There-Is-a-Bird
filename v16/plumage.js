@@ -107,6 +107,7 @@ function featherWing(parent,s,x,y,z,scale=1,wyrm=false){
  const base=group(parent,x,y,z),arm=group(base,0,0,0),wrist=group(base,0,0,0)
  base.scale.setScalar(scale)
  const shoulderSet=new T.Group(),hand=new T.Group(),primaries=[],blend=new T.Quaternion()
+ if(!wyrm)base.name='JingweiWing'
  ball(shoulderSet,blue,.005,0,s*.23,.193,.083,.348)
  ball(shoulderSet,teal,.082,.033,s*.234,.125,.07,.257)
  // Rows of dark remiges, blue-green coverts, and a narrow gilt edge.
@@ -153,18 +154,23 @@ function featherWing(parent,s,x,y,z,scale=1,wyrm=false){
  }
  solidColorMesh(wrist,hand)
  arm.rotation.order='YXZ';wrist.rotation.order='YXZ'
- return (flight,beat,glide,turn=0)=>{
+ return (flight,beat,glide,turn=0,idleTime=0,roll=0)=>{
   const tuck=1-flight,drive=1-glide*.91,bank=turn*s
   const lift=sin(beat),thrust=cos(beat),upstroke=max(0,thrust-.24)*drive
-  arm.rotation.x=-s*(-tuck*(.85+.047*lift)+flight*(.19+drive*lift*(wyrm?.56:.837)+glide*.087+bank*.23))
+  // The wrist starts folding before the arm. Limit the downward arc near
+  // the body without flattening the upstroke, and settle continuously at rest.
+  const settle=wyrm?lift:sin(1.66*idleTime)
+  const reach=wyrm?.56:.692+.145*lift+.156*max(0,lift)**2
+  const clearance=wyrm?0:max(0,s*roll-.36*bank)*drive*max(0,-lift)
+  arm.rotation.x=-s*(-tuck*(.85+.047*settle)+flight*(.19+drive*lift*reach+glide*.087+bank*.23+clearance))
   arm.rotation.y=-s*(tuck*.422+flight*(.068+.17*upstroke-.09*drive*lift))
   arm.rotation.z=-tuck*.059+flight*(.056*drive*thrust)
   arm.scale.set(.685+.315*flight,1,.51+.49*flight)
   wrist.position.set(.04-.088*upstroke,.014,s*(.519-.083*upstroke)).applyQuaternion(arm.quaternion)
   wrist.position.x=wrist.position.x*flight-.264*tuck
   wrist.position.y=wrist.position.y*flight-.152*tuck
-  wrist.position.z=wrist.position.z*flight+.071*s*tuck
-  wrist.rotation.x=s*(1.106*tuck+flight*(.37*drive*cos(beat-.39)-.046+.17*glide))
+  wrist.position.z=wrist.position.z*flight+(wyrm?.071:.104)*s*tuck
+  wrist.rotation.x=s*(1.106*tuck+flight*((wyrm?.37:.309)*drive*cos(beat-.39)-.046+.17*glide))
   wrist.rotation.y=-s*tuck*.061
   wrist.rotation.z=-.026*tuck+flight*(.063*drive*thrust-.05)
   wrist.quaternion.premultiply(blend.identity().slerp(arm.quaternion,flight))

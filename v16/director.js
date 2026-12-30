@@ -62,7 +62,7 @@ function changeTake(kind){
   o.from=actorBird.grip.getWorldPosition(V())
   o.to=o.from.clone().add(V(.709*cos(o.track),0,-.709*sin(o.track)))
   const floorY=H(o.to.x,o.to.z),waterY=sea.uniforms.surge.value
-  o.wet=floorY<waterY;o.to.y=max(floorY,waterY)+.025
+  o.wet=floorY<waterY;o.to.y=o.wet?waterY+.022:floorY+.126
   o.air=sqrt(max(.01,o.from.y-o.to.y)/7.7)
   actorBird.scatter.visible=true
  }
@@ -72,7 +72,7 @@ const diveAt=.571
 function takeDrop(o,u){
  const a=actorBird,t=(u-diveAt)*6.96,dt=t-o.air,v=clamp(t/o.air)
  const fall=a.falling
- fall.visible=t>=0&&dt<.061
+ fall.visible=t>=0&&dt<0
  if(fall.visible){
   fall.position.lerpVectors(o.from,o.to,v)
   fall.position.y=o.from.y-7.7*t*t
@@ -106,14 +106,15 @@ function takeBird(o,u){
  const go=easeWing((u-.13)/.84)-.109*easeWing((u-.56)/.157)*easeWing((.947-u)/.236),heading=go*tau
  const arc=sin(go*PI),radius=2.08
  // A side-on circuit from the roost, with distinct pickup and braking beats.
- b.position.set(nest.x+radius*(1-cos(heading)),nest.y,nest.z+radius*sin(heading))
+ const initial=perchAt(b.position),floorY=b.position.y
+ b.position.x+=radius*(1-cos(heading));b.position.z+=radius*sin(heading)
  const bank=.379*arc+.154*sin(heading)
  const soar=easeWing((u-.31)/.081)*easeWing((.567-u)/.085)
  const dive=easeWing((u-.489)/.093)*easeWing((.776-u)/.105)
  const bow=u<.152?.924*sin(PI*u/.152):.189*dive
- b.position.y=max(nest.y+1.15*arc+.424*fly-.5*dive,
-  nest.y+fly*max(0,skyLane.above(b.position.x,b.position.z)+.483-nest.y))
- b.rotation.set(-bank,angleBlend(-.46,-PI/2+heading,fly),.17*sin(heading)-.249*dive+.112*fly,'YZX')
+ b.position.y=max(floorY+1.15*arc+.424*fly-.5*dive,
+  floorY+fly*max(0,skyLane.above(b.position.x,b.position.z)+.68-floorY))
+ b.rotation.set(-bank,angleBlend(initial,-PI/2+heading,fly),.17*sin(heading)-.249*dive+.112*fly,'YZX')
  const beat=clock*11.7-6.4*easeWing((u-.3)/.29)
  a.stone.visible=u>.079&&u<diveAt
  const grip=easeWing((u-.059)/.021)*easeWing((diveAt+.024-u)/.024)

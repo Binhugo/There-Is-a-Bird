@@ -138,9 +138,9 @@ const skyLane={
   return y
  }
 }
-function makeYinglong(){
+function makeYinglong(parent=scene){
  const {ink,blue,plume:teal,sea,red,flame,ivory,amber}=beastColors
- const root=group(scene,0,0,0),J=64,K=28
+ const root=group(parent,0,0,0),J=64,K=28
  const joints=Array.from({length:J+1},()=>group(root,0,0,0))
  const head=group(joints[0],0,0,0)
  const skin=new T.BufferGeometry(),vertices=new T.BufferAttribute(new Float32Array((J+1)*(K+1)*3),3),indices=[],uv=[]
@@ -271,31 +271,32 @@ function makeYinglong(){
  const table=Array.from({length:K+1},(_,j)=>[sin(tau*j/K),cos(tau*j/K)])
  const radii=joints.map((_,i)=>radius(i))
  let call=0
- function path(a,i,v){
+ function path(a,i,v,time){
   const phase=a*6-time*2.74
   const r=4.173+.342*sin(phase)-call*1.13+.184*cos(a*3+.13*time)
   const lift=max(0,-sin(a))**2
   v.set(r*sin(a),1.61+.326*sin(5.23*a-time*2.93)+lift*(1.77+call*.6)+.13*cos(phase*.63)+call*.68,r*cos(a))
   // Shorter waves travel from the scapula to the tail.
   v.y+=.093*sin(6.4*time-.213*i)*min(1,i/22)+.15*sin(3.9*time-.132*i)*((i/J)**3)
-  v.y=skyLane.lift(a,v.y)
+  if(parent===scene)v.y=skyLane.lift(a,v.y)
   return v
  }
- function update(rehearsal=null){
-  root.visible=stage>=4
+ function update(rehearsal=null,tick=time){
+  const time=tick
+  root.visible=parent!==scene||stage>=4
   if(!root.visible)return
-  skyLane.refresh()
+  if(parent===scene)skyLane.refresh()
   const during=rehearsal??(endless&&arch&&arch.waveAt!==undefined?clamp((time-arch.waveAt)/3.7):0)
   call=sin(PI*during)**2
   const a=.32*time+.37+.48*call,bank=.157*cos(5*a-time*2.92)+.284*call
   const beat=3.76*time+.45*sin(time*.74)+1.27*call,glide=max(0,sin(time*.81-.82))**2
   // March by arc length so diving over a tower cannot stretch the trunk.
   let angle=a,step=.01528
-  path(a,0,joints[0].position)
+  path(a,0,joints[0].position,time)
   for(let i=1;i<=J;i++){
    const prev=joints[i-1].position,current=joints[i].position
    for(let j=0;j<3;j++){
-    path(angle-step,i,current)
+    path(angle-step,i,current,time)
     if(j<2)step=clamp(step*.0674/max(.001,prev.distanceTo(current)),.004,.038)
    }
    angle-=step

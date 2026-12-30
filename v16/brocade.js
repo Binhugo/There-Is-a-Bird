@@ -31,6 +31,23 @@ silkMat.onBeforeCompile=shader=>{
   vec3 centerColor=mix(vec3(.026,.23,.246),vec3(.013,.058,.127),smoothstep(.09,.39,eyelet));
   pigment=mix(pigment,mix(centerColor,vec3(1.,.632,.13),smoothstep(.35,.46,eyelet)),spot);
   diffuseColor.rgb=mix(diffuseColor.rgb,pigment,plumed);
+  // Negative tags are reserved for Jingwei's cap and breast. A staggered
+  // scallop follows the curved front of each row down to the ivory bib.
+  if(fuv.z<-.5){
+   float head=step(1.5,-fuv.z);
+   float edge=fuv.y-.026*cos(54.*fuv.x);
+   float soft=clamp(fwidth(edge),.006,.085);
+   float white=1.-smoothstep(-soft,soft,edge);
+   float row=fuv.x*13.4+edge*.88;
+   float arc=.22*cos(edge*26.+floor(row+.24)*3.14159);
+   float fold=abs(fract(row+arc)-.5);
+   float shade=(1.-smoothstep(.0,.15,fold))*(1.-smoothstep(.08,.51,fwidth(row)));
+   float gold=1.-smoothstep(.019,.04+soft,abs(edge-.046));
+   vec3 ivory=mix(vec3(.94,.636,.249),vec3(1.,.891,.62),smoothstep(.0,.93,-edge)+head*.22);
+   ivory*=1.-.085*shade-.05*(1.-smoothstep(.071,.35,-edge));
+   diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.045*shade),ivory,white);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.65,.413,.125),gold*.68*(1.-head));
+  }
  `).replace('#include <opaque_fragment>',`
   float rimV=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
   float satin=pow(rimV,2.35)*(.39+.61*plumed);

@@ -17,6 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   for(let i=0;i<5000&&zone;i++){time+=.06;flight(.06);evolve(.06)}
   return [rate,journal.steps.length,drops]
  }))
+ if(await ev(()=>Prologue.active||Prologue.pending))await p.click('#skipPrologue')
  await p.click('#book');await p.getByText('造岛回放',{exact:true}).click()
  await ev(()=>{playing=false;rebuild(25)});await p.waitForTimeout(350)
  await p.screenshot({path:'../screens/造岛回放.jpg'})

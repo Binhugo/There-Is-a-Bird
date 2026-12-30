@@ -14,92 +14,133 @@ const Prologue=(()=>{
   [29.8,'千千万石，或可成山。'],
   [33.8,'有鸟焉']
  ]
- const length=38
- let film,audioOrigin=null,active=false,again=false,prev=0,elapsed=0,waiting=false,delay=0,invited=false,calm=false
- function finish(){
+ const classic={seconds:38,lines,cuts:[11.7],track:0,start:0}
+ let film,stageSet,direct,active=false,kind='',part=-1,reel,prev=0,elapsed=0,clockBase=null,waiting=false,delay=0,invited=false,calm=false,heldFrame=false
+ const pauseButton=$('#filmPause'),wash=$('#dawnWash'),pending=[]
+ function hold(on){
+  heldFrame=on
+  prev=0
+  pauseButton.innerHTML=icon(on?'play':'pause')
+  pauseButton.setAttribute('aria-label',on?'继续动画':'暂停动画')
+  Score.hold(on)
+ }
+ function finish(skipAll=false){
   if(!active)return
+  if(heldFrame)hold(false)
+  if(kind==='first'&&!skipAll&&part===0){begin(1);return}
   active=false
-  setLocal(seen,true)
-  box.close()
-  document.body.classList.remove('inPrologue')
+  if(kind==='first')setLocal(seen,true)
+  box.close();document.body.classList.remove('inPrologue')
   last=performance.now()
-  if(again)Annals.open()
-  else if(elapsed>=length&&!calm)canvas.animate?.([{opacity:0},{opacity:1}],{duration:720,easing:"ease-out"})
+  if(kind==='index')Annals.open()
+  else if(kind==='page')Annals.read(part)
+  else if(kind==='earned'&&part===6){showBook(true);Score.cue(2,14)}
+  else if(!skipAll&&!calm)canvas.animate?.([{opacity:0},{opacity:1}],{duration:670,easing:'ease-out'})
   Score.prologue(false)
  }
- function show(replay){
-  if(active)return
+ function begin(id){
+  part=id;reel=id<0?classic:Reels[id]
+  const name=id<0?'序':Annals.heading(id)
+  box.setAttribute('aria-label','有鸟焉 · '+name)
+  $('#dawnMark span').textContent=name
+  box.dataset.film=String(id)
+  prev=elapsed=delay=0;clockBase=null;waiting=true;invited=false
+  text.textContent='';title.hidden=enter.hidden=pauseButton.hidden=true
+  pauseButton.innerHTML=icon('pause')
+  pauseButton.setAttribute('aria-label','暂停动画')
+  mist.style.opacity=1;wash.style.opacity=0;track.style.transform='scaleX(0)'
+  Score.prologue(true,reel.track,reel.start,id<0?1.25:1.65)
+ }
+ function show(id,source){
+  if(active||id>=0&&(id>storyRank()+1||!Reels[id]))return
   if(panel.open)panel.close()
-  again=replay
-  prev=elapsed=delay=0;audioOrigin=null;waiting=true;invited=false
+  kind=source
   calm=prefs.calm||matchMedia('(prefers-reduced-motion: reduce)').matches
-  text.textContent='';title.hidden=enter.hidden=true
-  mist.style.opacity=1;track.style.transform='scaleX(0)'
   active=true
   document.body.classList.add('inPrologue')
   box.showModal();box.focus({preventScroll:true})
-  Score.prologue(true)
+  begin(id)
+ }
+ // Enqueue here, but start only on the main loop after the change is saved.
+ // Restored saves never pass through an artificial chain of earlier chapters.
+ function advance(from,to){
+  if(mode!=='story'||from<0||to<=from)return
+  for(let n=from+1;n<=to;n++)pending.push(n+1)
+ }
+ function dispatch(){
+  if(!pending.length||phase!=='idle'||mound||paused||held||pen||frameMode||focusTake||replaying||
+   document.hidden||document.querySelector('dialog[open]'))return
+  show(pending.shift(),'earned')
  }
  function init(){
-  box.oncancel=e=>{e.preventDefault();finish()}
-  skip.onclick=finish
+  box.oncancel=e=>{e.preventDefault();finish(true)}
+  skip.onclick=()=>finish(true)
+  pauseButton.onclick=()=>hold(!heldFrame)
   box.onclick=e=>{
-   if(!active||skip.contains(e.target))return
+   if(!active||skip.contains(e.target)||pauseButton.contains(e.target))return
    invited=true
   }
   box.onkeydown=e=>{
-   if(!active||e.target===skip)return
-   if(e.code==='Space'||e.key==='Enter'){e.preventDefault();invited=true}
+   if(!active||e.target===skip||e.target===pauseButton||e.repeat)return
+   if(e.code==='Space'||e.key==='Enter'){
+    e.preventDefault()
+    if(waiting)invited=true
+    else hold(!heldFrame)
+   }
   }
   document.addEventListener('visibilitychange',()=>{prev=0})
-  // Explicit map bookmarks and map-to-map reloads go straight to play.
-  if(!requested&&mode==='story'&&readLocal(seen,false)!==true)show(false)
+  if(!requested&&mode==='story'&&storyRank()===0&&readLocal(seen,false)!==true)show(0,'first')
  }
  const fade=x=>easeWing(clamp(x))
  function draw(t){
-  const i=lines.findLastIndex(([at])=>t>=at),[at,verse]=lines[i],end=lines[i+1]?.[0]??length
-  const isTitle=i===lines.length-1,word=isTitle?title:text
+  const {seconds,lines,cuts}=reel
+  const i=lines.findLastIndex(([at])=>t>=at),[at,verse]=lines[i],end=lines[i+1]?.[0]??seconds
+  const isTitle=part<0&&i===lines.length-1,word=isTitle?title:text
   title.hidden=!isTitle
   const label=waiting||isTitle?'':innerWidth<=520&&verse.length>12?
    verse.replace(/^(.*，)/,'$1\n'):verse
   if(text.textContent!==label)text.textContent=label
-  const amount=fade((t-at)/(isTitle?1.25:.62))*fade((end-t)/.54)
-  word.style.opacity=amount
+  word.style.opacity=fade((t-at)/(isTitle?1.25:.56))*fade((end-t)/.48)
   if(isTitle)title.style.transform='translateY(-50%) scale('+(calm?1:.93+.07*fade((t-at)/3.5))+')'
   else text.style.transform='translateY('+(calm?0:(1-fade((t-at)/1.04))*9)+'px)'
-  track.style.transform='scaleX('+t/length+')'
-  // A wash of cloud carries the cut from the sea to the mountain.
-  const cut=calm?0:fade(1-abs(t-11.7)/.94)
-  mist.style.opacity=max(cut,fade((t-length+.85)/.85))
-  film(calm?[1.7,6.7,9.4,13.7,16.3,19.8,24,27.6,31.2,35.5][i]:t,calm)
+  track.style.transform='scaleX('+(kind==='first'?(part===1?t+20:t)/45:t/seconds)+')'
+  const cut=calm?0:max(...cuts.map(point=>fade(1-abs(t-point)/(part<0?.94:.46))))
+  const opening=part>=0&&!calm&&!waiting?fade(1-t/.56):0
+  mist.style.opacity=max(opening,cut,fade((t-seconds+.68)/.68))
+  if(part<0){
+   if(direct)direct.clear()
+   film(calm?[1.7,6.7,9.4,13.7,16.3,19.8,24,27.6,31.2,35.5][i]:t,calm)
+  }else{
+   if(!direct)direct=makeChronicle(stageSet,wash)
+   film(calm?(at+end)*.5:t,calm,(moment,still)=>direct.draw(part,moment,still))
+  }
  }
  function frame(now){
   if(document.hidden)return
   const dt=prev?clamp((now-prev)/1000,0,.5):0
   prev=now
   try{
-   if(!film)film=makeDawn()
+   if(!film)film=makeDawn(o=>stageSet=o)
+   const s=Score.status(),running=sound?.state==='running',playing=running&&s.id===reel.track
    if(waiting){
-    const s=Score.status(),blocked=sound?.state==='suspended'||sound?.state==='interrupted'
+    const blocked=sound?.state==='suspended'||sound?.state==='interrupted'
     if(!blocked||invited)delay+=dt
-    if(!s.enabled||!s.level||s.failed||s.id===0&&!blocked||delay>2){
-     waiting=false;enter.hidden=true
+    if(!s.enabled||!s.level||s.failed||playing||delay>2){
+     waiting=false;enter.hidden=true;pauseButton.hidden=false
     }else enter.hidden=!blocked||invited
-   }else{
-    const s=Score.status()
-    // A dropped video frame should not push the stone strike behind the score.
-    if(s.id===0&&sound?.state==='running'){
-     // A very late unlock rejoins the film where it is instead of freezing it.
-     audioOrigin??=elapsed>0?s.offset-elapsed:0
-     elapsed=max(elapsed,s.offset-audioOrigin)
-    }else{audioOrigin=null;elapsed+=dt}
+   }else if(!heldFrame){
+    if(playing){
+     clockBase??=elapsed>0?s.offset-elapsed:reel.start
+     elapsed=max(elapsed,s.offset-clockBase)
+    }else{clockBase=null;elapsed+=dt}
    }
-   if(elapsed>=length)return finish()
+   if(elapsed>=reel.seconds)return finish()
    draw(elapsed)
   }catch(err){
-   console.error(err)
-   finish()
+   console.error(err);finish(true)
   }
  }
- return {init,frame,replay:()=>show(true),get active(){return active}}
+ return {init,frame,advance,dispatch,replay:()=>show(-1,'index'),
+  chapter:(id,page=false)=>{if(Number.isInteger(id)&&id>=0)show(id,page?'page':'index')},
+  get active(){return active},get pending(){return pending.length}}
 })()

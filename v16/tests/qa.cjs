@@ -21,8 +21,16 @@ async function readNew(){
  await p.click('#panel .dialogHead button')
 }
 await readNew()
+let lastMovie=0
 async function finish(){
  await ev(()=>{for(let i=0;i<1600;i++){time+=.05;flight(.05);evolve(.05);if(phase==='idle'&&!order&&!mound)return}throw Error('stuck')})
+ const reached=await ev(()=>stage)
+ while(lastMovie<reached){
+  await p.waitForSelector('#prologue[open][data-film="'+(++lastMovie+1)+'"]')
+  assert.equal(await ev(()=>phase==='idle'&&!mound&&!panel.open),true)
+  await p.click('#skipPrologue')
+ }
+ assert(await ev(()=>!Prologue.active&&!Prologue.pending))
 }
 async function click(x,z){
  let xy=await ev(([x,z])=>{let p=V(x,max(0,H(x,z)),z).project(cam);return [(1+p.x)*innerWidth/2,(1-p.y)*innerHeight/2]},[x,z])

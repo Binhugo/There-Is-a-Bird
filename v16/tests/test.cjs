@@ -28,6 +28,7 @@ console.log(await ev(()=>{
  if(auto||zone||cells.some(i=>height[i]<=.025)||spots.size<2)throw Error('not complete')
  return [drops,spots.size]
 }))
+ if(await ev(()=>Prologue.active||Prologue.pending))await p.click('#skipPrologue')
 await area();await p.click('#auto');assert.equal(await ev(()=>!zone&&!auto),true)
 assert.deepEqual(errs,[]);console.log('OK')
 }finally{await b.close()}
