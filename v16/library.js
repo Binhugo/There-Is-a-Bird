@@ -14,7 +14,7 @@ function showBook(end=false){
  '<p class="summary">衔石 '+drops+' 次　林木 '+plants.length+' 棵　历时 '+floor(age/60)+' 分</p>'+
  Annals.entry()+
  (mode==='story'?FeatherPath.banner():'')+
- (end?'<p>沧海未平，山河已生。终章《山海无尽》已开卷。</p>':'')+
+ (end?'<p>沧海未平，山河已生。终章《山海无尽》已开卷。</p><p>下次打开游戏将进入无尽海域。想继续寻珍，可从「海图」返回「山海纪事」。</p>':'')+
  (!chart&&!free?'<details><summary>主线心愿　'+stage+' / 5</summary>'+pages+'</details>':'')+
  (!chart&&!free&&stage===5?'<details><summary>东海寻珍</summary>'+quests.map((q,j)=>'<section><strong>'+q[2]+'</strong>'+(unlocked[j]?q[4]:q[3])+'</section>').join('')+'</details>':'')+
  '<button class="discover" onclick="showAtlas()">'+badge('leaf')+'生灵图鉴　'+seenCount()+' / '+bestiary.length+'　›</button>'+

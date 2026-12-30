@@ -260,9 +260,15 @@ function goMap(place){
  location.hash=place
 }
 addEventListener('hashchange',async()=>{if(location.hash.slice(1)!==requested){await Promise.all([save(),Score.leave()]);location.reload()}})
+// An in-game reset or import must reopen the chosen map even when that
+// operation, or the preceding session, has just completed the fifth wish.
+function reloadCurrentMap(){
+ if(!requested&&mode==='story'&&storyRank()===5)history.replaceState(history.state,'','#story')
+ location.reload()
+}
 function restartMap(){
  if(confirm('清空本张海图的建造进度重新开始？最佳成绩会保留。')){
-  try{localStorage.removeItem(key);location.reload()}catch{notice('存储不可用')}
+  try{localStorage.removeItem(key);reloadCurrentMap()}catch{notice('存储不可用')}
  }
 }
 function randomSea(){goMap('tide-'+(10000+Math.floor(Math.random()*89999)))}

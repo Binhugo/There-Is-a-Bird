@@ -86,7 +86,7 @@ function restore(){
  let file=input.files[0];if(file.size>2800000)throw Error()
  let data=validate(JSON.parse(await file.text()))
  if(!data)throw Error()
- if(confirm('覆盖当前地图进度？海图最佳成绩和生灵图鉴会合并保留。')){storeMap(data);if(!mergeCollection(data))alert('地图已导入，存储空间不足，未能合并全部收藏。');location.reload()}
+ if(confirm('覆盖当前地图进度？海图最佳成绩和生灵图鉴会合并保留。')){storeMap(data);if(!mergeCollection(data))alert('地图已导入，存储空间不足，未能合并全部收藏。');reloadCurrentMap()}
  }catch{alert('无法读取进度，请选择本作导出的 JSON 文件并允许本地存储。')}
  };input.click()
 }

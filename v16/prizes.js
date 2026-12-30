@@ -1,7 +1,7 @@
 // Each collectible has three independent routes. No story or trial code ever
 // credits a cargo delivery, a guild seal, or a shipyard chart.
 const FeatherPath=(()=>{
- const key='jingwei.16.featherPath'
+ const key=featherPathKey
  const rules=[
   ['p2','第一片陆地',1,1],['w2','种下三棵树',2,2],['p3','连起三盏海灯',3,3],
   ['w3','连起六盏海灯',4,8],['p4','终章寻得一宝',6,6],['w4','连通八盏海灯',5,8],

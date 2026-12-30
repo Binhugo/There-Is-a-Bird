@@ -27,15 +27,18 @@ function newSea(n){
   shelf:[[1.25,offset,1.65,1.2,.21],[2.92,-.4,1.1,2,.12]],budget:reef?18:16,grove:2,tree:['pine','cherry','maple'][n%3],tint:'#336761',seed:n,
   desc:'循着浅色海水接通三盏灯。'+(reef?'还要给蓝色水眼留出通往外海的水路。':'不同的潮谱会改变沙洲与灯台的位置。')}
 }
+// Keep the original hash for navigation. Only a bare launch uses the saved default.
+const featherPathKey='jingwei.16.featherPath'
 const requested=location.hash.slice(1)
+const entryMap=requested||(readLocal(featherPathKey,null)?.wishes===5?'endless':'story')
 const seaNumber=/^tide-[1-9][0-9]{0,7}$/.test(requested)?Number(requested.slice(5)):0
 const chartId=/^isle-(?:[1-9]|1[0-2])$/.test(requested)?Number(requested.slice(5))-1:-1
 const chart=seaNumber?newSea(seaNumber):charts[chartId]||null
 const summitTrial=chart?.kind==='peaks'||chart?.kind==='ascend'
 const seaRise=chart?.tide||0,dryLine=.025+seaRise
 const chartNumerals=['壹','贰','叁','肆','伍','陆','柒','捌','玖','拾','拾壹','拾贰']
-const trialHarbor=requested==='harbor',endless=requested==='endless'||trialHarbor
-const mode=endless?requested:chart?requested:requested==='free'?'free':'story'
+const trialHarbor=entryMap==='harbor',endless=entryMap==='endless'||trialHarbor
+const mode=endless||chart||entryMap==='free'?entryMap:'story'
 const profileKey='jingwei.16.chart'
 let stamps=cleanMedals(readLocal(profileKey,{}))
 const treeNames={pine:'青松',maple:'丹枫',cherry:'碧桃'}

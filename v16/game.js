@@ -10,7 +10,7 @@ function tone(h,d=.16,vol=.045,end=h){
 function pause(){paused=!paused;$('#pause i').innerHTML=icon(paused?'play':'pause');$('#pause').title=paused?'继续':'暂停';$('#pause').setAttribute('aria-label',$('#pause').title)}
 $('#pause').onclick=pause
 $('#help').onclick=()=>$('dialog').showModal();$('#dismiss').onclick=()=>$('dialog').close()
-$('#reset').onclick=()=>{if(confirm('清除当前模式的进度并重新开始？')){try{localStorage.removeItem(key);location.reload()}catch{notice('存储不可用')}}}
+$('#reset').onclick=()=>{if(confirm('清除当前模式的进度并重新开始？')){try{localStorage.removeItem(key);reloadCurrentMap()}catch{notice('存储不可用')}}}
 onkeydown=e=>{if(e.code==='Space'&&focusTake){e.preventDefault();$('#actFreeze').click();return}if(!replaying&&e.code==='Space'&&!document.querySelector('dialog[open]')){e.preventDefault();pause()}}
 function resize(){
  renderer.setSize(innerWidth,innerHeight)

@@ -7,7 +7,8 @@ let p=await b.newPage({viewport:{width:1366,height:768}}),ev=(f,a)=>p.evaluate(f
 p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(15000)
 let url=require('url').pathToFileURL(require('path').resolve('../../有鸟焉-V1.6.html')).href
 
-await p.goto(url+'#story')
+await p.goto(url)
+await p.click('#skipPrologue')
 await p.waitForFunction(()=>typeof last==='number'&&last>0)
 const steps=new Set()
 async function readNew(){
@@ -51,6 +52,15 @@ for(let i=0;i<16&&await ev(()=>stage<5);i++){await p.click('#route button');awai
 await p.waitForFunction(()=>panel.open)
 assert.deepEqual(await ev(()=>[FeatherPath.count(Wardrobe.current()),FeatherPath.exportRecord().wishes,!!document.querySelector('.prizeGift')]),[5,5,true])
 assert.deepEqual([...steps],[0,1,2,3,4])
+assert(await ev(()=>!location.hash&&mode==='story'&&$('#panel').textContent.includes('无尽海域')))
+await p.reload()
+await p.waitForFunction(()=>typeof last==='number'&&last>0&&mode==='endless'&&arch?.inited)
+assert(await ev(()=>!location.hash&&!trialHarbor&&!Prologue.active&&storyRank()===5))
+await p.click('#chart')
+await p.getByRole('button',{name:/山海纪事/}).first().click()
+await p.waitForFunction(()=>typeof last==='number'&&last>0&&requested==='story'&&stage===5)
+assert(await ev(()=>!Prologue.active&&mode==='story'))
+await p.click('#book')
 await p.click('#annalsEntry')
 assert.equal(await p.locator('[data-annal]:enabled').count(),7)
 await p.click('[data-annal="6"]')
