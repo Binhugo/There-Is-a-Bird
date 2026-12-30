@@ -35,6 +35,7 @@ run(async({ev,p,assert,pageUrl})=>{
     frame(tick+=100)
     for(let i=0;i<reel.seconds*2;i++){
      if(!Prologue.active)break
+     if(n===0&&Number($('#dawnEcho').style.opacity)>0)bad=true
      const r=caption.getBoundingClientRect()
      if(r.x<0||r.right>innerWidth+1||r.y<0||r.bottom>innerHeight||caption.scrollWidth>innerWidth+1)bad=true
      lines.add(caption.textContent.replace(/\s/g,''))

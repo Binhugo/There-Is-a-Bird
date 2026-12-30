@@ -5,6 +5,8 @@ function makeDawn(factory){
  const sunDir=V(.128,.102,-1).normalize()
  const u={clock:{value:0},gloom:{value:0},lightDir:{value:sunDir},
   plume:{value:new T.Vector4()},wake:{value:V()},
+  rice:skyUniform.uDay,indigo:skyUniform.uNight,horizon:{value:0},saffron:{value:0},
+  shallows:{value:null},shore:{value:0},skim:{value:new T.Vector4()},
   basis:{value:new T.Matrix3()},extent:{value:new T.Vector2()},ringAt:{value:V()}}
  const view=new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:u,
  vertexShader:`varying vec2 st;
@@ -14,7 +16,9 @@ function makeDawn(factory){
  uniform vec2 extent;
  uniform vec3 lightDir,ringAt,wake;
  uniform vec4 plume;
- uniform float clock,gloom;
+ uniform float clock,gloom,horizon,saffron,shore;
+ uniform sampler2D rice,indigo,shallows;
+ uniform vec4 skim;
  float hash(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float grain(vec2 p){
   vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);
@@ -45,17 +49,26 @@ function makeDawn(factory){
   vec3 d=normalize(basis*vec3(st*extent,-1.));
   float h=max(0.,d.y),r=distance(d,lightDir);
   vec3 gold=vec3(1.,.86,.59);
-  vec3 haze=mix(vec3(1.,.846,.655),vec3(.63,.76,.75),gloom);
-  vec3 top=mix(vec3(.19,.531,.61),vec3(.075,.221,.29),gloom);
-  vec3 c=mix(haze,top,1.-exp(-h*3.3));
-  float a=clock*.036;
-  vec2 q=vec2(atan(d.x,-d.z)*3.1-a,h*16.+.9);
-  float veil=cloud(q+vec2(.8*grain(q*2.),grain(q*.7)*.55));
-  c=mix(c,mix(vec3(1.,.933,.819),vec3(.3,.5,.55),gloom),smoothstep(.4,.78,veil)*.82);
-  c+=vec3(1.,.55,.29)*(.46*exp(-r*9.)+.19*exp(-r*3.))*(1.-gloom*.83);
-  c=mix(c,vec3(1.,1.,.84),1.-smoothstep(.043,.044,r));
-  c+=.09*gold*(1.-smoothstep(.0,.0009,abs(r-.048)));
-  c=mix(c,haze+.05,.39*smoothstep(.58,.72,cloud(q*vec2(1.3,5.)-.7*a)));
+  // Sample the game's painted mountain-and-pine panorama along the lens
+  // ray. The horizon stays level when the bird banks or the camera pitches.
+  float a=clock*.024;
+  float az=atan(d.x,-d.z);
+  vec2 q=vec2(az*3.1-a,h*16.+.9);
+  vec2 paper=vec2(.5+.493*sin(az*1.17+horizon),min(.995,.307+h*1.76));
+  vec3 day=texture2D(rice,paper).rgb,night=texture2D(indigo,paper).rgb;
+  day=mix(day,day*vec3(1.08,.72,.61)+vec3(.057,.008,.01),saffron*.82);
+  float ink=smoothstep(.012,.13,h);
+  float vapor=cloud(q*vec2(.82,.42)+vec2(0.,grain(q)*.21));
+  vec3 paperColor=mix(day,night,gloom);
+  vec3 haze=mix(mix(vec3(1.,.891,.70),vec3(1.,.633,.45),saffron),vec3(.43,.65,.72),gloom);
+  vec3 c=mix(haze,paperColor,.42+.58*ink);
+  c+=vec3(.14,.11,.088)*smoothstep(.47,.78,vapor)*(.61+.39*ink)*(1.-gloom);
+  vec3 sunlight=mix(vec3(1.,.68,.28),vec3(.5,.81,1.),gloom);
+  float openSky=smoothstep(.027,.124,d.y);
+  c+=sunlight*(.43*exp(-r*11.)+.12*exp(-r*3.5))*(1.-.5*gloom);
+  c=mix(c,mix(vec3(1.,.966,.738),vec3(.97,.997,1.),gloom),(1.-smoothstep(.041,.042,r))*openSky);
+  c+=.088*sunlight*(1.-smoothstep(.0,.001,abs(r-.046)))*openSky;
+  vec3 airColor=c;
   if(d.y<0.){
    float far=cameraPosition.y/max(-d.y,.0001);
    vec2 hit=cameraPosition.xz+far*d.xz;
@@ -66,23 +79,41 @@ function makeDawn(factory){
    float f=grain(p*1.8+vec2(t*.27,-t*1.7)+w*1.6);
    float ripple=dot(vec3(v,w,f)-.5,vec3(.51,.33,.16));
    float angle=length(normalize(d.xz)-normalize(lightDir.xz));
-   float beam=exp(-angle*angle/(.002+.024*abs(d.y)));
+   float beam=exp(-angle*angle/(.002+.024*abs(d.y)))*(.62-.22*gloom);
    float glowFalloff=1.-.61*plume.w*(1.-smoothstep(.47,1.43,length(hit-plume.xy)));
    beam*=glowFalloff;
    float z=length(hit-ringAt.xy);
    float wave=z-ringAt.z*1.37;
    float strength=step(0.,ringAt.z)*exp(-1.12*max(0.,ringAt.z)-wave*wave*4.5);
    ripple+=sin(32.*wave)*strength*.34;
-   vec3 deep=mix(vec3(.024,.243,.303),vec3(.085,.526,.538),.55+.42*v+.23*w);
+   vec3 deep=mix(vec3(.024,.265,.322),vec3(.113,.553,.54),.55+.42*v+.23*w);
+   if(shore>0.){
+    vec2 loc=hit/12.+.5;
+    if(all(lessThan(abs(loc-.5),vec2(.49)))){
+     float bed=texture2D(shallows,loc).r;
+     float beach=smoothstep(.19,.94,bed)*shore;
+     deep=mix(deep,mix(vec3(.12,.72,.69),vec3(.73,.865,.671),smoothstep(.78,1.,bed)),beach);
+     deep+=vec3(.3,.25,.13)*beach*smoothstep(.89,.98,bed+.037*sin(t*1.7+bed*31.)+.08*ripple);
+    }
+   }
    deep+=vec3(.045,.122,.12)*sin(p.y*.63+3.5*v+t)*.36;
    c=mix(deep,haze*.82,clamp(exp(4.9*d.y)+ripple*.51,0.,1.));
-   c+=vec3(.2,.34,.32)*ripple+vec3(.62,.39,.22)*beam*.65;
-   float sheen=smoothstep(.16,.255,ripple+beam*.12);
+   c+=vec3(.13,.25,.235)*ripple+vec3(.62,.39,.22)*beam*.65;
+   c=mix(c,c*vec3(1.28,.76,.72)+vec3(.22,.082,.035),saffron*.74);
+   float sheen=smoothstep(.176,.294,ripple+beam*.107);
    c+=mix(vec3(.58,.87,.83),gold,beam)*sheen*(.36+beam*.82)*glowFalloff;
    c+=gold*(.29+.71*beam)*smoothstep(.68,.9,f*.75+w*.25)*glowFalloff;
    float flutter=(v-.5)*1.91+.72*(w-.5);
    vec3 rings=vec3(0.);
    if(ringAt.z>=0.&&ringAt.z<5.)rings=1.6*pulse(hit-ringAt.xy,ringAt.z,1.46,flutter,.83);
+   if(skim.w>0.){
+    vec2 off=hit-skim.xy;
+    vec2 d1=vec2(cos(skim.z),-sin(skim.z));
+    vec2 l=vec2(dot(off,d1),dot(off,vec2(-d1.y,d1.x)));
+    c*=1.-.31*skim.w*exp(-5.1*l.x*l.x-2.1*l.y*l.y);
+    float track=abs(l.y)-.43+.24*l.x;
+    c+=vec3(.52,.86,.74)*.25*skim.w*exp(-abs(track+.04*flutter)*26.+min(0.,l.x)*1.82)*smoothstep(.01,.27,-l.x);
+   }
    if(plume.w>0.){
     vec2 axis=vec2(cos(plume.z),-sin(plume.z));
     vec2 across=vec2(-axis.y,axis.x);
@@ -105,7 +136,7 @@ function makeDawn(factory){
    }
    c*=1.-.36*rings.y;
    c+=mix(vec3(.48,.94,.92),gold,beam)*(.96*rings.x+.31*rings.z)*(.48+.79*f);
-   c=mix(c,haze+.024,max(exp(40.*d.y),smoothstep(23.,47.,far)));
+   c=mix(c,airColor,max(exp(29.*d.y),smoothstep(22.,51.,far)));
   }
   c=mix(c,c*vec3(.63,.806,.9),gloom*.65);
   c+=(hash(gl_FragCoord.xy)-.5)*.017;
@@ -117,28 +148,6 @@ function makeDawn(factory){
  const keyLight=new T.DirectionalLight(0xffeedb,2.11),rim=new T.DirectionalLight(0xffc477,3.3)
  keyLight.position.set(4,6,3);rim.position.set(2,2,-5)
  set.add(fillLight,keyLight,rim)
- // Ridges recessed into aerial perspective. Irregular fluting breaks up the
- // silhouettes and each shore dissolves into a layer of low-lying cloud.
- function range(z,span,amp,color){
-  const geometry=new T.PlaneGeometry(span,1,276,10),p=geometry.attributes.position
-  const tint=new Float32Array(p.count*3),ink=new T.Color(color),mist=new T.Color(0xffe2bc)
-  const relief=random()*13
-  for(let i=0;i<p.count;i++){
-   const x=p.getX(i),k=p.getY(i)+.5
-   const a=7*x/span+relief,lane=x/span-.068
-   const valley=clamp(abs(lane)*6.6,.05,1)
-   const peak=Math.pow(.52+.24*cos(9*a)+.13*sin(16*a)+.057*sin(41*a)+.039*cos(74*a)+.044*random(),1.45)
-   const height=amp*(.035+valley*(peak+.081))
-   const y=height*k
-   p.setXYZ(i,x,y,z+span*(.027*sin(a*4)+.025*cos(a*9)+.01*random()-.04*k))
-   const c=ink.clone().multiplyScalar(.83+.22*random()+.144*cos(14*a+k))
-   c.lerp(mist,.084+.81*exp(-5.3*y/amp)+.046*cos(y*4+2.4*a))
-   c.toArray(tint,i*3)
-  }
-  geometry.setAttribute('color',new T.BufferAttribute(tint,3))
-  mesh(set,geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0)
- }
- range(-82,205,24,0x779e99);range(-49,136,13,0x386f76);range(-29,88,8.4,0x155759)
  // A wind-shaped tree over the ledge. Static fragments are batched together.
  const coast=new T.Group(),ledge=1.82
  function twig(a,b,width,n){
@@ -460,7 +469,8 @@ function makeDawn(factory){
   lens.aspect=innerWidth/innerHeight
   const portrait=clamp((1-lens.aspect)*1.6)
   const dark=ease((t-6.7)/3.35)*(1-ease((t-10.62)/1.05))
-  sunDir.set(.136-.074*portrait,.097,-1).normalize()
+  u.horizon.value=0;u.saffron.value=0;u.shore.value=u.skim.value.w=0
+  sunDir.set(.136-.074*portrait,.149,-1).normalize()
   u.clock.value=t;u.gloom.value=dark;u.ringAt.value.set(0,0,-1)
   waterline.visible=mirrored.visible=false;u.plume.value.w=0;u.wake.value.z=-1;rockShadow.material.opacity=0
   for(const o of spray)o.visible=false

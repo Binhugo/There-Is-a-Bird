@@ -1,15 +1,15 @@
 // Shot boundaries and the music in-point are in seconds. The unabridged text stays in Annals.
 const Reels=[
- {seconds:20,track:0,start:0,cuts:[6.8,13.7],lines:[
+ {seconds:20,track:0,start:0,cuts:[],lines:[
   [0,'上古之时，北有山焉，名曰发鸠。'],[3.6,'其上多柘木，漳水出焉。'],
   [6.8,'有鸟焉，文首，白喙，赤足。'],[10.4,'「精卫，精卫。」'],
   [13.7,'山民闻其声，遂以其鸣名之。'],[17,'然此鸟昔日，亦有其名。']]},
- {seconds:25,track:4,start:7,cuts:[9.9,16.6,21],lines:[
+ {seconds:25,track:4,start:7,cuts:[16.6,21],lines:[
   [0,'炎帝有女，名曰女娃。'],[3.3,'「日出之地，亦有山川草木乎？」'],
   [6.8,'「东有大海，浩瀚无涯。」'],[9.9,'一日，女娃循日光而去。'],
   [13.1,'忽有长风骤起，黑云蔽日。'],[16.6,'女娃游于东海，溺而不返。'],
   [21,'是夜，山中唯有风声。']]},
- {seconds:26,track:0,start:28,cuts:[6,12.6,21.7],lines:[
+ {seconds:26,track:0,start:28,cuts:[6,12.6],lines:[
   [0,'一羽随波，浮沉几度。'],[3.2,'其灵不灭，化而为鸟。'],
   [6,'柘木之间，忽闻清鸣。'],[9.2,'炎帝循声而至。'],
   [12.6,'「女娃？」'],[15.4,'鸟闻其声，敛翼而下，栖于帝掌。'],
@@ -39,11 +39,13 @@ const Reels=[
 // Direct the seven scenes against the same sea, keeping the actual camera,
 // heightfield, weather and goods in transit entirely outside the film.
 function makeChronicle(o,wash){
- const {set,star,stone,shade,cliff,plumeRoot,motes,spray,u,shot,ledge,fillLight,keyLight,rim}=o
+ const {set,star,stone,shade,cliff,plumeRoot,motes,spray,u,shot,fillLight,keyLight,rim}=o
  const R=group(set,0,0,0),kit=storyTools(R),bird=star.pivot,b=bird.position
  const rain=kit.drizzle()
+ const shadowInk=shadeMat.clone(),haze=new T.FogExp2(0xfce8c8,.022)
+ const shadowOfChick=shadow(R,0,.431,0,.25,.145,shadowInk)
  const E=(t,a,z)=>easeWing((t-a)/(z-a)),blend=(a,b,t)=>a+(b-a)*t
- let family,reef,harbor,dragon,shoals,chick,flight
+ let family,reef,harbor,dragon,shoals,chick,flight,branch,woods
  const glow=glowSprite(R,0,0,0,1,0xffdd7e)
  const drifting=new T.Group()
  for(let i=0;i<36;i++){
@@ -52,13 +54,14 @@ function makeChronicle(o,wash){
  }
  R.add(drifting)
  function clear(){
-  R.visible=false;bird.scale.setScalar(1);wash.style.opacity=0
+  set.fog=null;R.visible=false;bird.scale.setScalar(1);wash.style.opacity=0
   fillLight.intensity=1.91;keyLight.intensity=2.11;rim.intensity=3.3
   if(dragon)dragon.root.visible=false
  }
  function light(n,warm=0){
   u.gloom.value=n
-  wash.style.opacity=n*.57
+  wash.style.opacity=n*.47
+  set.fog.color.setRGB(.93-.74*n,.82-.51*n,.64-.23*n)
   fillLight.intensity=1.91-.47*n
   keyLight.intensity=2.11-.55*n
   rim.intensity=3.3-.59*n+warm
@@ -85,6 +88,47 @@ function makeChronicle(o,wash){
   }
   shoals.visible=true
  }
+ // A single supporting branch, framed by clusters of mulberry leaves.
+ function mulberry(){
+  if(branch){branch.visible=true;return}
+  const limbs=new T.Group(),random=randFrom(57)
+  function stem(a,b,r,s){
+   timber(limbs,0x75432d,a,b,r,s,11)
+   ball(limbs,0x704128,b.x,b.y,b.z,s,s,s)
+  }
+  const fork=V(-.63,1.61,-.29),tip=V(.95,1.52,-.04)
+  stem(V(-1.26,-.18,-.84),fork,.273,.127)
+  stem(fork,V(-.31,1.476,0),.111,.089)
+  stem(V(-.31,1.476,0),V(.36,1.476,0),.089,.083)
+  stem(V(.36,1.476,0),tip,.083,.053)
+  for(const [x,y,z]of [[.96,1.76,-.18],[1.24,1.66,.16],[.85,1.39,.22],[-.85,2.54,-.82],[-.72,1.57,.37],[-.23,2.81,-.61],[-1.19,1.96,-.86]]){
+   const a=x>0?tip:fork,b=V(x,y,z)
+   stem(a,b,x>0?.038:.063,.015)
+   for(let j=0;j<15;j++){
+    const angle=j*2.398,spread=.08+.15*random()
+    const m=poly(limbs,[0x45805d,0x74a853,0x92a94c,0xb5bf66][j%4],
+     x+spread*cos(angle),y+random()*.12,z+spread*sin(angle),spread*.73,.019,.055)
+    m.rotation.set(random()*.51,-angle,random()*.88-.32)
+   }
+   for(let j=0;j<3;j++)for(let n=0;n<7;n++){
+    const p=V(x+.081*j+.021*cos(n*2.4),y-.017*n-.075*j,z+.07+.021*sin(n*2.4))
+    ball(limbs,j===1?0xa62b30:0x641c39,p.x,p.y,p.z,.029,.029,.029)
+   }
+  }
+  branch=solidColorMesh(R,limbs)
+ }
+ function autumn(){
+  if(woods){woods.visible=true;return}
+  const grove=new T.Group(),random=randFrom(806)
+  for(let i=0;i<30;i++){
+   const x=1.19*(i%15)-8.3,z=i<15?-5.48:-8.37,y=1.03+random()*1.09
+   const scale=.97+random()*.91
+   mesh(grove,gem,i%2?0x365957:0x456356,x,-.31,z,1.52,y+.35,1.79)
+   poly(grove,i%2?0x6b8846:0x82783f,x,y-.22,z,.88,.27,.96)
+   mesh(grove,makeCanopy(i%4?'maple':'pine',i%3),cutMat,x,y-.21,z,scale,scale,scale)
+  }
+  woods=solidColorMesh(R,grove)
+ }
  function coast(){
   if(!family){
    const land=group(R,0,0,0)
@@ -98,9 +142,12 @@ function makeChronicle(o,wash){
    for(const [x,z,k,s]of [[-1.44,-1,'cherry',2.2],[-.26,-1.5,'pine',1.7],[1.01,-.83,'pine',.91]]){
     mesh(land,makeCanopy(k,1),cutMat,x,.83,z,s,s,s)
    }
-   family={land,father,girl,L}
+   const feet=shadow(land,.8,.834,.31,.365,.277)
+   shadow(land,-.53,.834,0,.68,.51)
+   family={land,father,girl,L,feet}
   }
-  family.land.visible=true;family.girl.person.visible=false
+  family.land.visible=true;family.girl.person.visible=family.feet.visible=false
+  family.father.person.rotation.y=.97;family.L.material.opacity=.18
   return family
  }
  function roost(){
@@ -126,51 +173,37 @@ function makeChronicle(o,wash){
    star.grip.getWorldPosition(stone.position)
   }
  }
+ let passage
  function opening(t){
-  if(t<6.8){
-   archipelago()
-   const k=E(t,0,7)
-   shot(-1.68+.73*k,1.07,-5,-4+4.2*k,3.52-2.2*k,13-5.6*k)
-   air(t,-6+1.37*t,2.09,-2-.46*t,.28,.54)
-  }else if(t<13.7){
-   const k=E(t,6.8,13.7)
-   cliff.visible=bird.visible=shade.visible=true
-   shade.position.set(0,ledge+.007,0);shade.material.opacity=.22
-   b.set(0,ledge,0);bird.rotation.set(0,-.265,0);star.pose(t,0,0,0,0)
-   star.head.rotation.z+=.12*E(t,10,11.6)
-   shot(.04,ledge+.41,0,1.14-.68*k,.63-.52*k,4.8-2.18*k)
-   dust(t,ledge)
-  }else{
-   const k=E(t,13.7,20)
-   archipelago()
-   air(t,(t-17)*1.05,1.95+k,-.52*(t-14),.46,.92)
-   shot(b.x+.21,b.y+.32,b.z,2.3-3.4*k,.91-1.1*k,4.4+3.7*k)
-  }
+  if(!passage)passage=flightOverFajiu(o,R,kit)
+  passage(t)
  }
  function girlAtSea(t){
   if(t<16.6||t>=21){
-   const {father,girl,L}=coast()
+   const {father,girl,L,feet}=coast()
    const alone=t>=21
-   girl.person.visible=!alone
+   feet.visible=girl.person.visible=!alone
    const k=E(t,0,9.9),turn=E(t,6.95,9.85)
-   father.pose(t,alone?.12:.16,alone?.04:.33)
-   girl.person.rotation.y=-1.16+turn*2.4
    girl.pose(t,.12+.21*k,-.32+turn*.14)
    L.material.opacity=alone?.96:.18
    if(alone){
+    father.person.rotation.y=1.89
+    father.pose(t,.14,.063+.35*E(t,21,25),.64*E(t,21,25))
     light(.88)
     shot(-.57,2.48,.01,2.07,1.14,4.36+(t-21)*.65)
-   }else if(t<9.9){
-    dust(t,.8,true)
-    shot(.26,2.24,0,1.42-1.94*k,.51-.41*k,5.82-2.23*k)
    }else{
-    const s=E(t,9.9,16.6)
-    girl.person.rotation.y=2.3;girl.person.position.set(1.17,.83,.4)
-    light(s*.92);rain(t,E(t,12,15))
-    // Stay clear of the child and the bank while looking over her shoulder.
-    shot(1.61,1.83,-.18,-.29+1.19*s,.32+1.44*s,3.91+s*2.3)
+    const leave=E(t,8.91,13.1),sky=E(t,9.1,16.6),wind=E(t,11.1,16.6)
+    father.person.rotation.y=.86+.74*leave
+    father.pose(t,.246+.181*leave,.285-.2*leave+.053*sin(t*1.44),0,0,E(t,4.72,7.33)*(1-E(t,8.73,11)))
+    girl.person.rotation.y=-1.17+turn*3.12
+    girl.person.position.set(.83+.55*leave,.83+.027*sin(leave*PI*4)**2,.35-.243*leave)
+    feet.position.set(girl.person.position.x,.834,girl.person.position.z)
+    if(t<12)dust(t,.8,true)
+    light(wind*.92);rain(t,E(t,12,15))
+    const wide=clamp((o.lens.aspect-.65)/.68)
+    shot(.26+(.36+1.36*wide)*sky,2.3-.32*sky,0,1.21-1.91*k-1.03*sky,
+     .59-.45*k+1.21*sky,6.16-1.47*k+1.37*sky)
    }
-   if(!alone&&t<9.9)girl.person.position.set(.8,.83,.31)
   }else{
    light(.9-.58*E(t,16.6,21))
    rain(t,1-E(t,16.6,19.8))
@@ -188,30 +221,29 @@ function makeChronicle(o,wash){
    dust(t,0)
    shot(.213,.02,.09,.67-1.06*k,1.09+.64*k,1.35+.66*k)
   }else if(t<12.6){
-   cliff.visible=true;bird.visible=true;shade.visible=true
-   b.set(0,ledge,0);bird.rotation.set(0,-.51,0)
-   star.pose(t+.3,0,0,.26*(1-E(t,6,8.16)),0)
-   shade.position.set(0,ledge+.006,0);shade.material.opacity=.2
+   mulberry()
    const k=E(t,6,12.6)
-   dust(t,ledge-.32)
-   shot(.074,ledge+.46,0,1.14+1.3*k,.23+.32*k,2.24+1.5*k)
+   bird.visible=true;bird.scale.setScalar(.71)
+   b.set(0,1.562,0);bird.rotation.set(0,-.77,0)
+   star.pose(t+.3,0,0,.26*(1-E(t,6,8.16)),0)
+   star.head.rotation.y+=.54*E(t,9,11.8)
+   dust(t,1.27)
+   shot(.061,1.834,0,1.18-.92*k,.19-.43*k,1.48+1.33*k)
   }else{
    const {father}=coast()
    const land=E(t,13,17.96)
-   const hand=father.person.localToWorld(father.hand.clone())
    const wing=1-E(t,17,18.05)
-   father.pose(t,.041,.178+.115*land+.121*E(t,20.8,25),E(t,21.67,24.91))
+   const reach=E(t,14.2,17.3)*(1-.15*E(t,21.7,25.8))
+   father.pose(t,.09+.22*land,.018+.251*land+.132*E(t,20.8,25),E(t,21.67,24.91),reach)
+   const hand=father.person.localToWorld(father.hand.clone())
    bird.visible=true;bird.scale.setScalar(.49)
    b.copy(hand).add(V((1-land)*3.31,1.06*(1-land)+.27*sin(PI*land),.31*(1-land)))
    bird.rotation.set(0,PI+.19,0)
    star.pose(t,wing,10.72*t,.18*E(t,19.1,20.7),0,false,.37*wing)
    const k=E(t,12.6,21.7)
-   if(t<21.7)shot(.43-.24*clamp((1.27-o.lens.aspect)*2),2.79,0,
-    .63-.89*k,.06+.24*k,4.13-1.26*k+.96*clamp((1.27-o.lens.aspect)*2))
-   else{
-    const v=E(t,21.7,26)
-    shot(.19,2.966,.06,1.21+.77*v,.13+.39*v,2.24+.86*v)
-   }
+   const lean=E(t,19.85,26),tall=clamp((1.28-o.lens.aspect)*2)
+   shot(.395-.22*tall-.29*lean,2.803+.068*lean,0,
+     .61-.89*k+1.77*lean,.089+.162*k+.15*lean,4.67-1.71*k+.73*tall+.7*lean)
    dust(t,1.37,true)
   }
  }
@@ -233,10 +265,18 @@ function makeChronicle(o,wash){
    }
   }else{
    const back=t<19.7,k=back?t-13.4:t-19.7
-   const s=back?-1:1
-   archipelago();light(.28+.42*sin(.51*k))
-   air(t,(k-3)*1.62*s,1.63+.25*cos(k),-.37*k,back?PI-.12:.12,.9,back?0:1)
-   shot(b.x+.12*s,b.y+.41,b.z,s*(2.46-.66*k),.33+.33*sin(k*.88),back?5.83-k*.22:3.64+k*.6)
+   if(back){
+    autumn();dust(t,1.83,true)
+    u.saffron.value=.96
+    light(.11+.29*E(k,0,6.3))
+    air(t,(3-k)*1.61,2.97+.32*cos(k),-.31*k,PI-.18,.86)
+    shot(b.x-.24,b.y+.49,b.z,2.43-.61*k,1.82-.23*k,6.28-.29*k)
+   }else{
+    light(.91-.27*E(k,0,5.3),.98);u.horizon.value=-1.76
+    o.sunDir.set(-.29,.164,-1).normalize()
+    air(t,(k-3)*1.82,.83+.14*cos(k),.91*k,-.46,.86,1)
+    shot(b.x+.11,b.y+.53,b.z,4.84-.76*k,.11+.024*k,3.44+.52*k)
+   }
   }
  }
  function refuge(t){
@@ -248,6 +288,8 @@ function makeChronicle(o,wash){
    const q=chick.chick,home=E(t,3.46,8.76),flight=1-home
    q.visible=t>2
    q.position.set(-.21-flight*3.33,.43+flight*(.84+.15*sin(t*3.23)),.551+.21*flight)
+   shadowOfChick.visible=home>.84;shadowOfChick.position.x=q.position.x
+   shadowOfChick.position.z=q.position.z;shadowInk.opacity=.23*E(home,.84,1)
    q.rotation.y=-.26-.12*home
    chick.head.rotation.z=.082*sin(t*4)-.28+.42*E(t,10,13.4)
    chick.flaps.forEach((f,j)=>f.rotation.x=(j?1:-1)*(.87*home+flight*sin(t*17)))
@@ -260,6 +302,7 @@ function makeChronicle(o,wash){
    // young bird sits on the same rock, forward of Jingwei's planted feet.
    const cover=E(t,10.96,12.57)
    star.shelter(cover,t)
+   shade.visible=reach>.92;shade.position.set(b.x,.432,b.z);shade.material.opacity=.24*E(reach,.92,1)
    if(t<7.2){
     const k=E(t,0,7.2)
     shot(-.08-1.37*k,.59+.19*k,.11,1.22-1.34*k,.49+1.22*k,3.42+3.12*k)
@@ -309,6 +352,7 @@ function makeChronicle(o,wash){
   const {islet}=roost()
   islet.position.set(-1.08,0,.19);islet.scale.set(.86,1.82,.86)
   bird.visible=true
+  shade.visible=true;shade.position.set(-1.05,.782,.21);shade.material.opacity=.26
   b.set(-1.05,.783,.21);bird.rotation.set(0,.18,0)
   star.pose(t,0,0,.065*max(0,sin(2.3*t)),0)
   star.head.rotation.z+=.132
@@ -323,14 +367,16 @@ function makeChronicle(o,wash){
    const k=E(t,14.8,21.8)
    shot(-.94+.49*k,1.23+.163*k,.08,1.4-1.69*k,.04+.23*k,2.74+2.21*k)
   }else{
-   archipelago()
-   shot(.42,1.55,-.6,-1.79+3.4*exit,1.76+1.49*exit,7.87+6.83*exit)
+   u.saffron.value=.18+.35*exit
+   o.sunDir.set(.03,.132,-1).normalize()
+   shot(.42+1.12*exit,1.55+.95*exit,-.6,-1.79+3.4*exit,1.76-2.67*exit,7.87+3.62*exit)
   }
  }
  function homeward(t){
+  if(!harbor)harbor=kit.village()
+  harbor.port.visible=true
+  for(const ship of harbor.boats)ship.root.visible=t<21.4
   if(t<21.4){
-   if(!harbor)harbor=kit.village()
-   harbor.port.visible=true
    const dark=E(t,2,10)
    light(.69*dark)
    harbor.lights.forEach((l,i)=>{l.material.opacity=.07+.93*E(t,7.33+i*.47,8+i*.47);l.scale.setScalar(1.81+.16*sin(3.1*t+i))})
@@ -351,20 +397,25 @@ function makeChronicle(o,wash){
     air(t,1.55*(t-18.6),2.47,3.45,.18,.72)
    }
   }else{
-   archipelago()
-   const k=E(t,21.4,31)
-   air(t,1.176*(t-24),2.53+1.49*k,-.133*(t-21.4)**2,.28+.71*k,.86,1)
-   shot(b.x*.85,b.y+.16,b.z+.02,1.04-1.97*k,.612-.74*k,4.5+9.21*k)
+   const k=E(t,21.4,31),s=t-21.4
+   for(const lamp of harbor.lights)lamp.material.opacity=.1
+   u.saffron.value=.64-.4*k
+   o.sunDir.set(.17,.156,-1).normalize()
+   air(t,-2.86+.94*s-.057*s*s,3.34+2.05*k,1.97-.54*s-.084*s*s,.55+1.13*E(s,0,9),.86,1)
+   shot(b.x*(1-k),b.y+.26-1.68*k,b.z+.02+4.02*k,1.64-2.47*k,1.81-1.97*k,4.85+10.45*k)
   }
  }
  const scenes=[opening,girlAtSea,spirit,crossing,refuge,encounter,homeward]
  function draw(id,t,calm){
-  clear();R.visible=true
+  clear();set.fog=haze;R.visible=true
   for(const child of R.children)child.visible=false
   if(reef)reef.islet.position.set(0,0,0)
   for(const e of [cliff,bird,stone,shade,plumeRoot,...spray])e.visible=false
   for(const [m]of motes)m.visible=false
   light(0)
+  u.horizon.value=[0,.72,-.68,.22,1.93,-1.65,.41][id]
+  u.saffron.value=[0,.39,.08,.17,0,.18,.57][id]
+  if(reef&&(id===4||id===5))reef.rock.userData.grassCover(id===4?E(t,17.85,21.7):0)
   scenes[id](t)
  }
  return {draw,clear}

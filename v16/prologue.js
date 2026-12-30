@@ -1,7 +1,7 @@
 // Each line has time to stand alone. The same clock drives the camera and the captions.
 const Prologue=(()=>{
  const seen='jingwei.16.prologue',box=$('#prologue'),enter=$('#dawnEnter'),skip=$('#skipPrologue')
- const text=$('#dawnCaption'),title=$('#dawnTitle'),mist=$('#dawnMist'),track=$('#dawnTrack div')
+ const text=$('#dawnCaption'),title=$('#dawnTitle'),echo=$('#dawnEcho'),track=$('#dawnTrack div')
  const lines=[
   [0,'上古之时，北有山焉，名曰发鸠。'],
   [4.6,'炎帝有女，名曰女娃。'],
@@ -27,7 +27,11 @@ const Prologue=(()=>{
  function finish(skipAll=false){
   if(!active)return
   if(heldFrame)hold(false)
-  if(kind==='first'&&!skipAll&&part===0){begin(1);return}
+  if(kind==='first'&&!skipAll&&part===0){
+   if(!calm)retain(reel.seconds-.001)
+   begin(1,!calm);return
+  }
+  echo.width=echo.height=1;echo.style.opacity=0
   active=false
   if(kind==='first')setLocal(seen,true)
   box.close();document.body.classList.remove('inPrologue')
@@ -35,10 +39,10 @@ const Prologue=(()=>{
   if(kind==='index')Annals.open()
   else if(kind==='page')Annals.read(part)
   else if(kind==='earned'&&part===6){showBook(true);Score.cue(2,14)}
-  else if(!skipAll&&!calm)canvas.animate?.([{opacity:0},{opacity:1}],{duration:670,easing:'ease-out'})
   Score.prologue(false)
  }
- function begin(id){
+ let lastShot=0,dissolve=-1
+ function begin(id,bridge=false){
   part=id;reel=id<0?classic:Reels[id]
   const name=id<0?'序':Annals.heading(id)
   box.setAttribute('aria-label','有鸟焉 · '+name)
@@ -48,7 +52,8 @@ const Prologue=(()=>{
   text.textContent='';title.hidden=enter.hidden=pauseButton.hidden=true
   pauseButton.innerHTML=icon('pause')
   pauseButton.setAttribute('aria-label','暂停动画')
-  mist.style.opacity=1;wash.style.opacity=0;track.style.transform='scaleX(0)'
+  lastShot=0;dissolve=bridge?0:-1
+  echo.style.opacity=bridge?1:0;wash.style.opacity=0;track.style.transform=bridge?'scaleX('+20/45+')':'scaleX(0)'
   Score.prologue(true,reel.track,reel.start,id<0?1.25:1.65)
  }
  function show(id,source){
@@ -104,14 +109,34 @@ const Prologue=(()=>{
   if(isTitle)title.style.transform='translateY(-50%) scale('+(calm?1:.93+.07*fade((t-at)/3.5))+')'
   else text.style.transform='translateY('+(calm?0:(1-fade((t-at)/1.04))*9)+'px)'
   track.style.transform='scaleX('+(kind==='first'?(part===1?t+20:t)/45:t/seconds)+')'
-  const cut=calm?0:max(...cuts.map(point=>fade(1-abs(t-point)/(part<0?.94:.46))))
-  const opening=part>=0&&!calm&&!waiting?fade(1-t/.56):0
-  mist.style.opacity=max(opening,cut,fade((t-seconds+.68)/.68))
+  const cut=cuts.findLast(point=>point<=t)
+  if(!calm&&cut>lastShot&&t-cut<.48){
+   retain(cut-.001)
+   dissolve=cut
+  }
+  lastShot=t
+  echo.style.opacity=dissolve<0?0:1-fade((t-dissolve)/(dissolve===0?1.07:.48))
+  renderScene(t,i)
+ }
+ // Keep the outgoing image only at an actual edit, before WebGL clears the
+ // drawing buffer. The camera flight runs without a screen overlay.
+ function retain(t){
+  renderScene(t)
+  const view=renderer.domElement
+  echo.width=view.width;echo.height=view.height
+  const ctx=echo.getContext('2d',{alpha:false})
+  ctx.drawImage(view,0,0)
+  ctx.globalCompositeOperation='multiply'
+  ctx.fillStyle='rgba(0,31,64,'+Number(wash.style.opacity)+')'
+  ctx.fillRect(0,0,view.width,view.height)
+ }
+ function renderScene(t,i){
   if(part<0){
    if(direct)direct.clear()
    film(calm?[1.7,6.7,9.4,13.7,16.3,19.8,24,27.6,31.2,35.5][i]:t,calm)
   }else{
    if(!direct)direct=makeChronicle(stageSet,wash)
+   const at=calm?reel.lines[i][0]:0,end=calm?reel.lines[i+1]?.[0]??reel.seconds:0
    film(calm?(at+end)*.5:t,calm,(moment,still)=>direct.draw(part,moment,still))
   }
  }

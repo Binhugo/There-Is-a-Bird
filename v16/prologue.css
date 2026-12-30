@@ -2,7 +2,7 @@
 body.inPrologue > :not(#seaCanvas,#prologue,script){visibility:hidden!important}
 #prologue{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;touch-action:manipulation;background:linear-gradient(#082f3340,transparent 16%,transparent 60%,#062533af 100%),radial-gradient(ellipse at center,transparent 53%,#0f33332e);color:#fff4d5;outline:none;--rim:max(18px,3.5vmin);--cap:clamp(20px,min(3.1vw,4.5vh),43px);font-family:var(--kai)}
 #prologue::backdrop{background:transparent;backdrop-filter:none}
-#dawnMist{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 46%,#fff6da,#eee4cf 60%,#c1d3c9);opacity:0}
+#dawnEcho{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 #skipPrologue,#dawnMark{position:absolute;top:calc(var(--rim) + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
 #skipPrologue{right:calc(var(--rim) + env(safe-area-inset-right));border:1px solid #fff6dc85;background:#133c3e88;color:#fff9ea;font:15px/1 'Microsoft YaHei',sans-serif;padding:0 18px;min-height:42px;backdrop-filter:blur(5px)}
 #skipPrologue span{font:21px Georgia,serif;letter-spacing:-1px;color:#f7d594}
