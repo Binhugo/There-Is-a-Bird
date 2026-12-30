@@ -96,12 +96,31 @@ function makeChronicle(o,wash){
    timber(limbs,0x75432d,a,b,r,s,11)
    ball(limbs,0x704128,b.x,b.y,b.z,s,s,s)
   }
-  const fork=V(-.63,1.61,-.29),tip=V(.95,1.52,-.04)
+  // The long gold-tipped pair sweeps behind the bird on the -X, -Z diagonal.
+  const fork=V(-.854,1.505,.012),tip=V(.95,1.52,-.04)
   stem(V(-1.26,-.18,-.84),fork,.273,.127)
-  stem(fork,V(-.31,1.476,0),.111,.089)
-  stem(V(-.31,1.476,0),V(.36,1.476,0),.089,.083)
-  stem(V(.36,1.476,0),tip,.083,.053)
-  for(const [x,y,z]of [[.96,1.76,-.18],[1.24,1.66,.16],[.85,1.39,.22],[-.85,2.54,-.82],[-.72,1.57,.37],[-.23,2.81,-.61],[-1.19,1.96,-.86]]){
+  // Give both feet one continuous, gently flattened patch of bark. Otherwise
+  // the rear toes hang over the far side in the low-angle shot.
+  const log=new T.CatmullRomCurve3([fork,V(-.32,1.473,0),V(0,1.473,0),V(.38,1.474,0),tip])
+  const bark=new T.TubeGeometry(log,88,.1,48,false)
+  const p=bark.attributes.position,colors=[],grain=new T.Color(0x87492d)
+  for(let i=0;i<p.count;i++){
+   const t=floor(i/49)/88,mid=log.getPoint(t)
+   const a=tau*(i%49)/48,y=cos(a),z=sin(a),x=mid.x
+   const pad=1-E(abs(x),.171,.37)
+   const ripple=cos(8*a+sin(3*a+5*x)+x*4)
+   const r=(.127-.074*t)*(.99+.018*ripple+.043*cos(4*a-4*x))
+   const h=blend(mid.y+r*y,1.474+.090*min(1,y*(y>0?1.98:1)),pad)
+   const depth=mid.z+z*blend(r,.148,pad)
+   p.setXYZ(i,x,h,depth)
+   const crease=.081*cos(a*15+2*sin(x*4)+.4*ripple)+.067*ripple+.035*sin(31*a-12*t)
+   const contact=exp(-((x+.027)**2/.0022+(abs(depth+.026)-.047)**2/.00079))
+   const light=(.91+.16*y+crease)*(1-.55*contact)
+   colors.push(grain.r*light,grain.g*light,grain.b*light)
+  }
+  bark.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  mesh(limbs,bark,silkMat,0,0,0)
+  for(const [x,y,z]of [[.96,1.76,-.18],[1.24,1.66,.16],[.85,1.39,.22],[-1.26,2.56,-.198],[-.82,1.51,.471],[-.916,2.92,.132],[-1.42,1.94,-.21]]){
    const a=x>0?tip:fork,b=V(x,y,z)
    stem(a,b,x>0?.038:.063,.015)
    for(let j=0;j<15;j++){

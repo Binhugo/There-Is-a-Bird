@@ -270,9 +270,14 @@ function ornament(owner,slot,k){
  if(slot===0){
   miniature(root,0,0,0,g=>{
    for(const s of sides){
-    silkStroke(g,au,[V(.257,.242,.013*s),V(.204,.281,.098*s),V(.051,.278,.151*s),V(-.036,.237,.17*s)],.013)
-    const branch=group(g,.033,.262,s*.148)
-    branch.rotation.set(s*.23,-.091*s,.086)
+    // Follow the brow under the three swept-back plumes. The temple pin
+    // connects both the crest setting and the independently swinging drop.
+    silkStroke(g,au,[V(.313,.207,0),V(.277,.231,.05*s),V(.238,.242,.085*s),
+     V(.167,.232,.147*s),V(.109,.227,.162*s),V(.056,.217,.169*s),V(.005,.20,.169*s)],.011)
+    const branch=group(g,.101,.235,s*.184)
+    branch.rotation.set(s*(k===2?.36:.23),-.091*s,.086)
+    branch.scale.setScalar(.86)
+    ball(branch,au,0,0,0,.04,.036,.036)
     if(k===5){
      const curve=[]
      for(let i=0;i<6;i++){
@@ -304,6 +309,7 @@ function ornament(owner,slot,k){
       p.push(V(.11*cos(a),.105+.117*sin(a),s*.036))
       if(j>0)timber(branch,shine,p[j-1],p[j],.002+.024*sin(j*PI/17),.002+.024*sin((j+1)*PI/17),10)
      }
+     silkStroke(branch,au,[V(),V(.008,.048,s*.038),V(.008,.106,s*.044)],.006)
      ball(branch,tone,.008,.106,.044*s,.046,.046,.042)
      for(let i=0;i<3;i++)ball(branch,shine,.065+i*.027,.104+i*.041,.062*s,.011,.013,.01)
     }else{
@@ -315,29 +321,30 @@ function ornament(owner,slot,k){
      ring(branch,au,0,.054,s*.058,.072,.012,24).rotation.x=0
      ball(branch,0xff711d,0,.054,s*.061,.059,.059,.037)
     }
-    ball(g,tone,-.026,.215,s*.201,.03,.037,.024)
+    ball(g,tone,.005,.20,s*.177,.026,.032,.027)
    }
-   ball(g,au,.256,.259,0,.047,.066,.054).rotation.z=.45
-   mesh(g,gem,dye,.278,.267,0,.042,.047,.034).rotation.z=.56
+   ball(g,au,.309,.211,0,.039,.052,.045).rotation.z=.68
+   mesh(g,gem,dye,.325,.223,0,.035,.043,.03).rotation.z=.68
   })
   for(const s of sides){
-   const tassel=miniature(root,-.018,.218,s*.201,g=>{
+   const tassel=miniature(root,.005,.20,s*.2,g=>{
     cyl(g,au,0,-.046,0,.005,.006,.092,6)
     ball(g,shine,0,-.049,0,.017,.019,.019)
     mesh(g,gem,tone,0,-.117,0,.022,.046,.021)
    })
-   motion.push((t,fly)=>{tassel.rotation.z=-.16-.184*cos(4.3*t+s)-.68*fly;tassel.rotation.x=-s*.211})
+   motion.push((t,fly)=>{tassel.rotation.z=-.16-.184*cos(4.3*t+s)-.68*fly;tassel.rotation.x=-s*(.51-.18*fly)})
   }
  }else if(slot===1){
   miniature(root,0,0,0,g=>{
    for(const s of sides){
-    const path=[V(.113,.188,s*.128),V(.236,.051,s*.22),V(.331,-.098,s*.179),V(.384,-.133,0)]
-    silkStroke(g,dye,path,.031)
-    silkStroke(g,wire,path.map(v=>v.add(V(.008,.025,.007*s))),.009)
-    for(let i=0;i<3;i++)ball(g,shine,.339+i*.021,-.091-.012*i,s*(.173-.044*i),.021,.023,.021)
+    const path=[V(.061,.152,s*.183),V(.099,.089,s*.214),V(.139,.032,s*.226),V(.187,-.023,s*.221),
+     V(.238,-.062,s*.20),V(.294,-.096,s*.158),V(.338,-.107,s*.113),V(.36,-.114,s*.077),V(.377,-.12,0)]
+    silkStroke(g,dye,path,.023,28)
+    silkStroke(g,wire,path.map(v=>v.clone().add(V(.011,.017,.006*s))),.006,28)
+    for(const v of path.slice(5,8))ball(g,shine,v.x+.015,v.y+.009,v.z+.011*s,.016,.017,.016)
    }
   })
-  const brooch=miniature(root,.385,-.125,0,g=>{
+  const brooch=miniature(root,.397,-.115,0,g=>{
    const med=group(g,.012,-.012,0)
    med.rotation.y=PI*.5
    ring(med,au,0,0,0,.068,.014,26).rotation.x=0
@@ -357,7 +364,8 @@ function ornament(owner,slot,k){
     cyl(med,dye,xx,-.109-h,0,.008,.018,.061,8)
    }
   })
-  motion.push((t,fly,bank)=>{brooch.rotation.z=-.183-.26*fly+.123*sin(4.4*t);brooch.rotation.x=.14*sin(2*t)+.51*bank})
+  brooch.scale.setScalar(.79)
+  motion.push((t,fly,bank)=>{brooch.rotation.z=-.58-.087*fly+.065*sin(4.4*t);brooch.rotation.x=.064*sin(2*t)+.24*bank})
  }else{
   for(const s of sides){
    if(k===5)motion.push(silkRibbon(root,s,0x6e50b9,shine,1.449))
@@ -365,7 +373,7 @@ function ornament(owner,slot,k){
    else{
     for(let j=0;j<3;j++){
      const len=(k===3?1.12:1.39)-j*.13
-     const piece=miniature(root,0,.088,s*.064,g=>{
+     const piece=miniature(root,-.081,.047,s*.043,g=>{
       plume(g,dye,tone,'tail',s,0,0,0,len,.071,1.317).rotation.y=PI
       for(const [r,col,h]of [[.069,wire,.021],[.053,0x11414b,.036],[.031,shine,.042]])ball(g,col,-len*.828,h,0,r*1.34,.016,r*.812)
       silkStroke(g,shine,[V(-.14,.024,0),V(-len*.4,.055,0),V(-len*.732,.051,0)],.006)
@@ -375,7 +383,7 @@ function ornament(owner,slot,k){
      })
     }
    }
-   const knot=miniature(root,-.116,.127,s*.117,g=>{
+   const knot=miniature(root,-.087,.082,s*.089,g=>{
     ring(g,tone,0,0,0,.048,.015,21).rotation.x=-.754*s
     ball(g,wire,.041,0,-s*.021,.033,.027,.035)
    })
@@ -492,14 +500,24 @@ const Atelier=(()=>{
    const fly=draft.flying?1:0,flap=t*5.86+.175
    hen.pose(t,fly,flap,0,0,false,.45+.33*cos(t*1.47),.107*sin(t*1.52))
    dressBird(hen,draft.wear,t,fly,0)
-   hen.pivot.position.set(.277,-.52+.031*sin(t*2.67),0)
+   // Rotate around a point between the breast and train. Leave room for
+   // both the long ribbons in profile and the wings seen from above.
+   const cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch)
+   const a=abs(cy),b=abs(sy),tailSpan=draft.wear[2]?(fly?.97:.77):.47
+   const train=draft.wear[2]===2?1.56:1.46
+   const across=max(1.42,train*a+tailSpan*b,fly*(1.65*b+.81*a))
+   const above=max(1.045,.49*cp+abs(sp)*((train+.06)*b+tailSpan*a),fly*(1.29+abs(sp)*(.48*a+.29*b)))
+   hen.pivot.position.set(.44*cy,.036-.517*cp+.44*sy*sp+.031*sin(t*2.67),0)
    hen.pivot.rotation.set(pitch,yaw,0,'XYZ');hen.pivot.visible=!solo
    const size=[.432,.887,.819,.731,.868][j]
-   pet.root.scale.setScalar(size*(solo?2.117:1));pet.root.visible=true
-   pet.root.position.set(solo?(j===3||j===4?.248:.081):j===1?-.794:-.711,solo?(j===1?-.253:j===0?-.454:0):.464+.045*sin(t*2.49)-(j===0?.213:0),.12)
+   pet.root.scale.setScalar(size*(solo?2.117:.87));pet.root.visible=true
+   const reverse=max(0,-cy),radius=max(above,across/ratio),center=fly?.319-.233*abs(sp):.094
+   if(solo)pet.root.position.set(j===3||j===4?.248:.081,j===1?-.253:j===0?-.454:0,.12)
+   else pet.root.position.set(max(.69-radius*ratio,(j===1?-.824:-.746)-.108*reverse-.22*fly*abs(sp)),
+    min(radius+center-.584,.511+.143*reverse+.298*fly+.095*abs(sp))+.045*sin(t*2.49)-(j===0?.213:0),1.89)
    pet.root.rotation.set(pitch*.77,solo?yaw:yaw-.16,0,'XYZ')
    pet.pose(t+.48,.72)
-   return [max(solo?1.1:1.043,(solo?1.353:1.472)/ratio),solo?.014:.114]
+   return solo?[max(1.1,1.353/ratio),.014]:[radius,center]
   })
  }
  function gallery(host,k){

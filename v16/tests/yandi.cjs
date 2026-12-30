@@ -37,9 +37,9 @@ run(async({ev,assert,open})=>{
     const p=m.geometry.attributes.position
     relative.multiplyMatrices(inv,m.matrixWorld)
     for(let j=0;j<p.count;j+=3){
-     v.fromBufferAttribute(p,j).applyMatrix4(m.matrixWorld)
+     m.getVertexPosition(j,v).applyMatrix4(m.matrixWorld)
      toe=min(toe,v.y-hand.y)
-     v.fromBufferAttribute(p,j).applyMatrix4(relative)
+     m.getVertexPosition(j,v).applyMatrix4(relative)
      // Bound the cuff conservatively by its widest elliptical section.
      const d=max((hypot(v.x/.172,v.y/.2)-1)*.17,v.z-.32)
      if(d<clearance){clearance=d;minAt=t}

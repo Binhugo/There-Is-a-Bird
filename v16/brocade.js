@@ -31,23 +31,6 @@ silkMat.onBeforeCompile=shader=>{
   vec3 centerColor=mix(vec3(.026,.23,.246),vec3(.013,.058,.127),smoothstep(.09,.39,eyelet));
   pigment=mix(pigment,mix(centerColor,vec3(1.,.632,.13),smoothstep(.35,.46,eyelet)),spot);
   diffuseColor.rgb=mix(diffuseColor.rgb,pigment,plumed);
-  // Negative tags are reserved for Jingwei's cap and breast. A staggered
-  // scallop follows the curved front of each row down to the ivory bib.
-  if(fuv.z<-.5){
-   float head=step(1.5,-fuv.z);
-   float edge=fuv.y-.026*cos(54.*fuv.x);
-   float soft=clamp(fwidth(edge),.006,.085);
-   float white=1.-smoothstep(-soft,soft,edge);
-   float row=fuv.x*13.4+edge*.88;
-   float arc=.22*cos(edge*26.+floor(row+.24)*3.14159);
-   float fold=abs(fract(row+arc)-.5);
-   float shade=(1.-smoothstep(.0,.15,fold))*(1.-smoothstep(.08,.51,fwidth(row)));
-   float gold=1.-smoothstep(.019,.04+soft,abs(edge-.046));
-   vec3 ivory=mix(vec3(.94,.636,.249),vec3(1.,.891,.62),smoothstep(.0,.93,-edge)+head*.22);
-   ivory*=1.-.085*shade-.05*(1.-smoothstep(.071,.35,-edge));
-   diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.045*shade),ivory,white);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.65,.413,.125),gold*.68*(1.-head));
-  }
  `).replace('#include <opaque_fragment>',`
   float rimV=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
   float satin=pow(rimV,2.35)*(.39+.61*plumed);
@@ -55,29 +38,6 @@ silkMat.onBeforeCompile=shader=>{
   outgoingLight+=satin*mix(vec3(.038,.103,.166),vec3(.128,.249,.197),sheenWave);
   #include <opaque_fragment>
  `)
-}
-// Thin lacquer scrolls on the head are swept and baked with the rest of the cap.
-function birdScroll(cap,torso,s){
- const p=(x,y,z)=>V(x,y,z*s)
- silkStroke(cap,0xffc156,[p(-.092,.127,.169),p(-.043,.109,.193),p(.009,.093,.204),p(.064,.096,.208),p(.084,.116,.207)],.0063,14)
- silkStroke(cap,0xf58f36,[p(.069,.106,.206),p(.033,.123,.215),p(.016,.145,.214),p(.029,.158,.213)],.0051,9)
- for(let i=0;i<3;i++){
-  const a=ball(cap,0xffdd89,.029+.025*i,.061-.005*i,s*(.194+.004*i),.01-.001*i,.006,.006)
-  a.rotation.z=-.28
- }
- for(let j=0;j<4;j++){
-  const f=plume(torso,j%2?0xb32218:0xe45526,j===3?0xffda8b:0xf5ab39,'tuft',s,.207-.04*j,.181-.021*j,.144*s,.225,.032,1.6)
-  f.rotation.set(s*.961,-s*(PI-.183),-.36+.111*j,'YZX')
- }
- // Ivory throat feathers fall in three staggered rows.
- for(let i=0;i<4;i++){
-  const f=plume(torso,i%2?0xffdb8e:0xffe9ae,0xfff6cc,'down',s,.357-i*.027,-.078-.029*i,s*(.153+.013*sin(i*1.2)),.139+.009*i,.036,1.11)
-  f.rotation.set(1.45*s,-s*(PI-.148),-.55+i*.047,'YZX')
- }
- const ringlet=group(torso,.345,-.089,s*.174)
- ringlet.rotation.y=s*.38
- ball(ringlet,0xffb63a,0,0,0,.022,.027,.011)
- ball(ringlet,0xc7321a,.001,.004,.007*s,.015,.019,.008)
 }
 function dragonScroll(skull,s){
  const p=(x,y,z)=>V(x,y,z*s)

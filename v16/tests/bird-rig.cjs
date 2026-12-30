@@ -5,6 +5,11 @@ run(async({open,ev,assert})=>{
  await open('story',pathToFileURL(path.resolve(__dirname,'../index.html')).href)
  const stats=await ev(()=>{
   const m=makeBird(),wings=m.body.children.filter(g=>g.name==='JingweiWing')
+  // Compare the flexing wrists with the eye center on the curved face.
+  if(m.upper.geometry!==bird.upper.geometry||m.head===bird.head)throw Error('Unexpected geometry or rig sharing')
+  const eye=m.eyes[1].iris
+  const eyeCenter=xuanling.eyes[1].center.clone()
+  eye.localToWorld(eyeCenter);m.head.worldToLocal(eyeCenter)
   const grip=mesh(m.grip,stoneGeo,new T.MeshBasicMaterial({side:T.DoubleSide}),0,0,0,.129,.106,.117)
   const ray=new T.Raycaster(),v=V(),headInverse=new T.Matrix4()
   let high=-10,low=10,nearEye=10,width=0,lowestToe=10,touch=0,clearance=10
@@ -19,14 +24,14 @@ run(async({open,ev,assert})=>{
     if(!part.isMesh)return
     const p=part.geometry.attributes.position
     for(let i=0;i<p.count;i+=13){
-     v.fromBufferAttribute(p,i).applyMatrix4(part.matrixWorld)
+     part.getVertexPosition(i,v).applyMatrix4(part.matrixWorld)
      high=max(high,v.y);low=min(low,v.y);width=max(width,abs(v.z))
      v.applyMatrix4(headInverse)
-     nearEye=min(nearEye,hypot(v.x-.184,v.y-.129,abs(v.z)-.171))
+     nearEye=min(nearEye,hypot(v.x-eyeCenter.x,v.y-eyeCenter.y,abs(v.z)-eyeCenter.z))
     }
    })
    const center=m.grip.getWorldPosition(V())
-   for(const tip of [V(.557,.012,0).applyMatrix4(m.head.matrixWorld),V(.249,-.004,0).applyMatrix4(m.grip.parent.matrixWorld)]){
+   for(const tip of [xuanling.upperTip.clone().applyMatrix4(m.upper.matrixWorld),xuanling.lowerTip.clone().applyMatrix4(m.lower.matrixWorld)]){
     ray.set(center,tip.clone().sub(center).normalize())
     const hit=ray.intersectObject(grip)[0]
     touch=max(touch,abs(hit.distance-center.distanceTo(tip)))
@@ -46,7 +51,7 @@ run(async({open,ev,assert})=>{
     if(!part.isMesh)return
     const p=part.geometry.attributes.position
     for(let i=0;i<p.count;i++){
-     v.fromBufferAttribute(p,i).applyMatrix4(part.matrixWorld)
+     part.getVertexPosition(i,v).applyMatrix4(part.matrixWorld)
      clearance=min(clearance,hypot(v.x+.167,v.y-.75,v.z-.57)-.167)
     }
    })

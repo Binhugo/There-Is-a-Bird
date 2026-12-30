@@ -30,7 +30,7 @@ run(async({open,ev,assert})=>{
      if(!o.isMesh)return
      const pos=o.geometry.attributes.position
      for(let i=0;i<pos.count;i+=65){
-      q.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld)
+      o.getVertexPosition(i,q).applyMatrix4(o.matrixWorld)
       ground=min(ground,q.y-max(0,H(q.x,q.z)))
       nearest=min(nearest,q.y-heights[indexAt(q.x,q.z)])
       if(tower&&q.x>=tower.min.x&&q.x<=tower.max.x&&q.z>=tower.min.z&&q.z<=tower.max.z)

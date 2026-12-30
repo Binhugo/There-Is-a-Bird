@@ -188,8 +188,8 @@ function islePerch(geometry){
    if(h<.16)continue
    const dx=(k-32)/5-nest.x-x,dz=(j-32)/5-nest.z-z
    const along=dx*c-dz*s,side=abs(dx*s+dz*c)
-   if(along>1.14||along<-1.6||side>.52)continue
-   score+=max(0,h-(along<-.5?.19:.06))*(.56-side)
+   if(along>1.14||along<-1.82||side>.56)continue
+   score+=max(0,h-(along<-.5?.19:.06))*(.59-side)
   }
   if(score<best){best=score;seat={x,z,yaw}}
  }

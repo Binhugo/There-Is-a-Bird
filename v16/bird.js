@@ -1,116 +1,54 @@
-// Each section gives x, axis height, back height, breast depth, breadth and
-// the ivory edge. One continuous skin prevents the bib cutting into the back.
-function jingweiCoat(parent,sections,head=false){
- const geo=new T.BufferGeometry(),coords=[],tints=[],uv=[],faces=[]
- const curve=(a,b)=>new T.CatmullRomCurve3(sections.map(k=>V(k[0],k[a],k[b])),false,'catmullrom',.37)
- const arch=curve(1,2),lower=curve(3,4),bib=curve(5,5),m=48,n=(sections.length-1)*5
- const ink=new T.Color(0x091f34),blue=new T.Color(head?0x193955:0x255567)
- const c=new T.Color()
- for(let i=0;i<=n;i++){
-  const u=i/n,{x,y,z}=arch.getPoint(u),d=lower.getPoint(u),edge=bib.getPoint(u).y
-  for(let j=0;j<m;j++){
-   const a=j/m*tau,w=cos(a),h=sin(a)
-   c.copy(ink).lerp(blue,.53*clamp(.35+.65*h+.07*cos(22.1*x+6*abs(w))))
-   uv.push(x,h-edge,head?-2:-1)
-   coords.push(x,y+h*max(.001,h>0?z:d.y),w*max(.001,d.z)*(1-.048*h))
-   tints.push(c.r,c.g,c.b)
-   if(i<n){
-    const k=i*m+j,l=i*m+(j+1)%m
-    faces.push(k,k+m,l,l,k+m,l+m)
-   }
-  }
- }
- geo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
- geo.setAttribute('color',new T.Float32BufferAttribute(tints,3))
- geo.setAttribute('vane',new T.Float32BufferAttribute(uv,3))
- geo.setIndex(faces);geo.computeVertexNormals()
- mesh(parent,geo,silkMat,0,0,0)
-}
-// Lids cross the iris without squashing the eye socket or piercing the cap.
-function jingweiEyes(){
- const shut={value:0},mat=new T.MeshStandardMaterial({roughness:.4})
- mat.onBeforeCompile=shader=>{
-  shader.uniforms.closed=shut
-  shader.vertexShader='varying vec3 socket;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsocket=position;')
-  shader.fragmentShader='varying vec3 socket;uniform float closed;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-   #include <color_fragment>
-   vec2 uv=socket.xy;
-   float rad=length(uv),aa=clamp(fwidth(rad),.006,.13);
-   float edge=abs(uv.y+.06*sin(uv.x*2.7)+.14*closed)-sqrt(max(.0,.83-uv.x*uv.x))*(1.-closed);
-   vec3 dark=vec3(.003,.009,.019);
-   vec3 amber=mix(vec3(.95,.47,.066),vec3(.23,.052,.006),.57+.43*uv.y);
-   vec3 iris=mix(dark,amber,1.-smoothstep(.82-aa,.82+aa,rad));
-   iris=mix(dark+vec3(.008,.024,.044)*max(0.,uv.y),iris,smoothstep(.62-aa,.63+aa,length(uv-vec2(.02,.07))));
-   iris+=vec3(1.7,1.8,2.)*(1.-smoothstep(.144-aa,.144+aa,length(uv-vec2(-.21,.31))));
-   iris+=vec3(1.,.68,.31)*(1.-smoothstep(.057-aa,.064+aa,length(uv-vec2(.19,-.27))));
-   float rim=smoothstep(.8-aa,.85+aa,rad)*(1.-smoothstep(.93-aa,.96+aa,rad));
-   vec3 lid=mix(dark,vec3(.02,.042,.068),smoothstep(.03,.127,edge));
-   vec3 visible=mix(iris,lid,smoothstep(-aa,aa,edge));
-   diffuseColor.rgb=mix(visible,vec3(.94,.49,.093),rim*(1.-closed)*.89);
+// All Jingwei actors use the same 玄翎 geometry, including the cinematic doubles.
+function makeBird(){
+ const {satin}=xuanling,red=0xd94430
+ const pivot=group(scene,0,0,0),body=group(pivot,0,0,0),head=group(body,.097,.216,0),tail=group(body,-.263,.017,0)
+ const jaw=group(head,.278,.025,0),grip=group(jaw,.25,.099,0)
+ const face=group(head,.103,.058,0),legs=[]
+ const skin=(root,g,mat=satin)=>mesh(root,g,mat,0,0,0)
+ skin(body,xuanling.breast)
+ skin(face,xuanling.skin,xuanling.face)
+ skin(face,xuanling.cheek)
+ const upper=skin(head,xuanling.upper),lower=skin(jaw,xuanling.lower)
+ // Keep the highlights fixed while a curved lid closes over each iris. Only
+ // this uniform belongs to the actor; different birds can blink independently.
+ const shut={value:0},gaze=xuanling.iris.clone()
+ gaze.onBeforeCompile=shader=>{
+  shader.uniforms.closeLid=shut
+  shader.fragmentShader='uniform float closeLid;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   vec2 uv=(vMapUv-vec2(.458,.498))*vec2(3.636,3.235);
+   float arc=uv.y+.19-.13*uv.x*uv.x;
+   float edge=1.55*(1.-closeLid)-abs(arc);
+   float aa=max(.016,fwidth(arc)*.55);
+   diffuseColor.a*=smoothstep(-aa,aa,edge);
   `)
  }
- return {mat,shut}
-}
-function makeBird(){
- const {ink,blue,plume:teal,sea,red,flame,ivory,amber}=beastColors
- const pivot=group(scene,0,0,0),body=group(pivot,0,0,0),head=group(body,.28,.13,0),tail=group(body,-.32,0,0)
- const jaw=group(head,.278,.025,0),grip=group(jaw,.25,.099,0)
- const wings=[],legs=[],tails=[],crown=[]
- const eyeGeo=new T.SphereGeometry(1,36,22)
- const torso=new T.Group(),cap=new T.Group(),bill=new T.Group()
- jingweiCoat(torso,[[-.524,.025,.004,.004,.003,-1],[-.419,.025,.104,.106,.113,-.91],
-  [-.249,.013,.211,.215,.187,-.719],[-.087,.009,.242,.267,.229,-.42],
-  [.067,.008,.253,.294,.238,-.272],[.197,.002,.262,.283,.227,-.102],
-  [.291,.015,.254,.258,.204,.083],[.363,.024,.196,.214,.168,.368],
-  [.412,.045,.162,.175,.142,.59],[.451,.077,.104,.118,.098,.73],[.475,.106,.016,.009,.014,.76]])
- jingweiCoat(cap,[[-.179,.039,.024,.043,.022,-.88],[-.129,.054,.146,.142,.132,-.651],
-  [-.014,.068,.22,.191,.197,-.48],[.115,.078,.228,.212,.217,-.412],
-  [.207,.079,.205,.204,.194,-.345],[.271,.078,.179,.168,.156,-.272],
-  [.327,.072,.107,.089,.105,-.32],[.353,.064,.023,.024,.025,-.61]],true)
- const gaze=jingweiEyes()
- loft(cap,[[.256,.076,.024,.071],[.303,.081,.059,.09],[.363,.071,.056,.076],[.466,.052,.037,.046],[.536,.033,.019,.02],[.557,.012,.003,.002]],0xfff7df,16)
- loft(cap,[[.288,.024,.008,.077],[.385,.019,.01,.061],[.496,.017,.007,.031],[.547,.012,.001,.004]],0x662a21,12)
- loft(bill,[[-.028,-.008,.051,.079],[.029,-.017,.045,.081],[.146,-.018,.022,.051],[.218,-.012,.018,.022],[.249,-.004,.004,.003]],0xffdfa2,20)
- loft(bill,[[.008,.008,.012,.064],[.057,.015,.007,.068],[.176,.001,.003,.036],[.24,-.004,.001,.004]],0x743b27,12)
- for(let i=-2;i<=2;i++){
-  let s=i<0?-1:1,d=abs(i)
-  let f=plume(head,d%2?0xf16628:red,d%2?amber:flame,'flame',s,.179-d*.02,.268-d*.014,i*.041,.437-.054*d,.046,1.58)
-  f.rotation.order='YZX';crown.push({i,f})
- }
- for(let i=-4;i<=4;i++){
-  const s=i<0?-1:1,d=abs(i),f=group(tail,0,.018-.008*d,i*.018),tuft=new T.Group()
-  const l=1.14-.137*d-.043*sin(d*.98)+(d===1?.101:0)
-  plume(tuft,d%2?teal:ink,d===0||d===4?red:amber,'tail',s,0,0,0,l,.078,1.13)
-  plume(tuft,d%2?0x249193:blue,d===0?amber:sea,'cover',s,0,.022,0,l*.63,.076)
-  solidColorMesh(f,tuft)
-  f.rotation.order='YZX';tails.push({i,f})
- }
- for(let s of [-1,1]){
-  birdScroll(cap,torso,s)
-  ball(cap,0x5d4230,.371,.087,.069*s,.024,.009,.006).rotation.z=-.23
-  const mask=group(cap,.119,.13,.173*s);mask.rotation.y=s*.108
-  ball(mask,red,-.046,.021,0,.18,.072,.036).rotation.z=-.265
-  ball(mask,0xf3682e,.01,.055,.003*s,.098,.041,.031).rotation.z=-.29
-  silkStroke(cap,amber,[V(-.133,.209,s*.111),V(-.029,.198,s*.189),V(.111,.235,s*.169),V(.197,.221,s*.159),V(.267,.174,s*.127)],.012)
-  silkStroke(cap,0xffdd87,[V(-.079,.071,s*.171),V(.026,.032,s*.209),V(.144,.031,s*.213),V(.245,.061,s*.179)],.011)
-  const base=group(head,.184,.129,s*.171);base.rotation.y=s===1?.36:PI-.36
-  mesh(base,eyeGeo,gaze.mat,0,0,0,.081,.078,.054)
-  for(let j=0;j<3;j++){
-   const f=plume(cap,j===0?red:j===1?0xed883a:teal,j===0?flame:amber,'tuft',s,.06,.154-.042*j,s*.185,.265-.019*j,.033,1.37)
-   f.rotation.set(s*1.22,-s*(PI-.038),.28-.183*j,'YZX')
-   const dot=ball(torso,0xec9a3d,.326-j*.038,-.092-.039*j,s*[.178,.18,.166][j],.021,.012,.012)
-   dot.rotation.z=-.49
+ const eyes=xuanling.eyes.map(({open,shut})=>{
+  const iris=skin(face,open,gaze),lid=skin(face,shut,xuanling.eyelid)
+  iris.renderOrder=lid.renderOrder=2
+  lid.visible=false
+  return {iris,lid}
+ })
+ const crown=xuanling.crowns.map(g=>skin(face,g))
+ const tails=xuanling.streamers.map(g=>skin(tail,g))
+ const wings=xuanling.wings.map((g,i)=>{
+  const s=i*2-1,base=group(body,.064,.051,s*.162)
+  base.name='JingweiWing'
+  const arm=skin(base,g)
+  arm.rotation.order='YXZ'
+  return (flight,beat,glide,turn,t,roll=0)=>{
+   const drive=1-.94*glide,lift=sin(beat),pull=cos(beat),bank=turn*s
+   const sweep=flight*flight*(3-2*flight),flex=.5-.5*cos(beat-.32)
+   const arc=.197+drive*lift*(.842+.183*max(0,lift))+.035*glide+bank*.21
+   const clear=max(0,s*roll-.36*bank)*drive*max(0,-lift)
+   arm.morphTargetInfluences[0]=1-sweep
+   arm.morphTargetInfluences[1]=sweep*(flex*drive*.81+.069)
+   arm.rotation.x=-s*((arc+clear)*sweep-.021*(1-sweep)*cos(2.16*t))
+   arm.rotation.y=-s*sweep*(.017+.126*drive*max(0,pull)-.06*drive*lift)
+   arm.rotation.z=sweep*.058*drive*pull
   }
-  // Overlapping scapulars follow the curve down from the raised nape.
-  for(let i=0;i<6;i++){
-   const r=i/5
-   const f=plume(torso,i%2?0x175570:0x15465a,i<2?0x3c958a:0x257577,'cover',s,
-    .093-.037*r,.243-.106*r*r,s*(.022+.161*r),.448-.056*r,.045,1.41)
-   f.rotation.set(.77*r*s,-s*(PI-.138+.065*r),-.194-.043*r,'YZX')
-   const lesser=plume(torso,i%2?0x105267:0x2b7880,i===0?amber:0x418d84,'cover',s,
-    .18-.064*r,.262-.093*r*r,s*(.019+.156*r),.31-.024*r,.047,1.21)
-   lesser.rotation.set(.76*r*s,-s*(PI-.084),-.122,'YZX')
-  }
+ })
+ for(const s of [-1,1]){
   const leg=group(body,-.048,-.166,s*.096),shank=group(leg,-.061,-.114,0),foot=group(shank,.057,-.088,0)
   const toes=new T.Group()
   legs.push({leg,shank,foot,s})
@@ -133,9 +71,7 @@ function makeBird(){
   }
   silkStroke(toes,red,[V(),V(-.046,-.003,0),V(-.066,-.022,0)],.012,6)
   solidColorMesh(foot,toes)
-  wings.push(featherWing(body,s,.063,.115,s*.19))
  }
- solidColorMesh(body,torso);solidColorMesh(head,cap);solidColorMesh(jaw,bill)
  const smooth=x=>clamp(x)**2*(3-2*clamp(x))
  const shinA=hypot(.061,.114),shinB=hypot(.057,.088)
  const hinge=Math.atan2(-.114,-.061),ankle=Math.atan2(-.088,.057)
@@ -171,10 +107,11 @@ function makeBird(){
   const flare=clamp(4*fly*(1-fly)),brake=flare*(1-bow),scan=stay*max(0,sin(t*.917+.8))**18
   body.rotation.x=-.236*bank+.022*wave*fly
   body.position.x=.012*stay*sin(t*1.81)+.024*bow
-  head.position.x=.28+.018*scan+.016*fly*glide;head.position.y=.13+.029*scan-.013*fly*wave-.019*brake
+  head.position.x=.097+.018*scan+.133*fly+.115*bow*(1-fly)+.016*fly*glide
+  head.position.y=.216+.029*scan-.066*fly-.013*fly*wave-.019*brake-.048*bow*(1-fly)
   body.position.y=.386+sin(t*3)*.007+fly*(.17+.044*wave)+.065*hop-.014*bow
-  body.rotation.z=.131*(1-fly)-bow*(.302+.199*fly)-.042*fly*cos(beat-.09)*drive+.041*preen+.046*brake-.039*glide*fly
-  head.rotation.z=-.089-bow*.236+.035*sin(t*3)*(1-bow)+carry*.067-.154*preen+.08*hop-.037*fly*wave-.086*brake-.064*scan+.066*glide*fly
+  body.rotation.z=.047-.172*fly-bow*(.241+.138*fly)-.042*fly*cos(beat-.09)*drive+.041*preen+.046*brake-.039*glide*fly
+  head.rotation.z=-.118+.217*fly-bow*(.236+.148*fly)+.035*sin(t*3)*(1-bow)+carry*.067-.154*preen+.08*hop-.037*fly*wave-.086*brake-.064*scan+.066*glide*fly
   head.rotation.y=.84*look-.71*preen+bank*.254+.18*scan
   head.rotation.x=stay*.199*max(0,sin(t*.95))**3-.173*preen-bank*.31
   jaw.rotation.z=-.054-carry*(sprig?.153:.542)-bow*.034*(1-carry)-.114*stay*max(0,sin(t*4))**19*max(0,sin(t*.78))
@@ -185,24 +122,28 @@ function makeBird(){
     .applyQuaternion(head.quaternion).add(head.position).applyQuaternion(body.quaternion)
    body.position.y+=max(0,(sprig?.058:.115)-body.position.y-centerStone.y)*smooth((bow-.24)/.31)*(1-smooth(fly/.72))
   }
-  tail.rotation.z=.109+fly*(-.139+wave*.092)+bow*.187-.106*hop
+  tail.rotation.z=.012+fly*(.021+wave*.057)+bow*.12-.054*hop
   tail.rotation.y=.077*sin(t*2.23)+bank*.57
   tail.rotation.x=bank*-.49
-  gaze.shut.value=max(max(0,cos(t*1.637-3.53))**104,preen**5)
+  shut.value=smooth((max(cos(t*1.637-3.53),.922+.078*preen)-.973)/.022)
+  for(const {iris,lid} of eyes){iris.visible=shut.value<.99;lid.visible=shut.value>.93}
   for(const side of legs)step(side,t,tuck,hop,brake)
-  for(let {f,i} of tails){
-   f.rotation.y=PI+i*(.106+fly*(.103+.013*wave)+bow*.064+.01*sin(t*3)+flare*.094+glide*.014)
-   f.rotation.x=.16*bank+.037*i*flare
-   f.rotation.z=.043*sin(t*3.4+i*.37)+.034*fly*sin(beat-1.78-.43*abs(i))+.084*flare-fly*(.068*drive*sin(beat-1.32-.124*abs(i))+.017*abs(i))
+  for(let j=0;j<tails.length;j++){
+   const i=j-3,f=tails[j]
+   f.rotation.y=i*(.079*fly+.052*flare+.025*bow+.008*sin(t*2.86))
+   f.rotation.x=.14*bank+.041*i*flare
+   f.rotation.z=.026*sin(t*3.4+i*.37)+.038*flare-.051*fly*drive*sin(beat-1.32-.124*abs(i))
   }
-  for(let {f,i} of crown){
-   f.rotation.y=PI+i*(.105+.018*scan+.04*flare)+.056*bank
-   f.rotation.z=.283-.043*abs(i)+.061*sin(t*4-.27*i)+.09*bow-.165*fly+.067*wave*fly+.086*scan+.039*flare
+  for(let i=0;i<crown.length;i++){
+   const f=crown[i]
+   f.rotation.y=.043*bank+.02*sin(2.42*t+i*.18)
+   f.rotation.z=.012+.026*sin(t*3.04-.21*i)+.076*bow+.066*fly+.041*wave*fly+.03*scan
   }
   canopy.rotation.set(0,0,0)
-  for(let flap of wings)flap(fly,beat,glide,bank,t,pivot.rotation.x)
+  for(const flap of wings)flap(fly,beat,glide,bank,t,pivot.rotation.x)
  }
- return {pivot,pose,grip,body,head,tail,shelter}
+ pose(0,0,0,0,0)
+ return {pivot,pose,grip,body,head,tail,shelter,upper,lower,eyes}
 }
 function stoneShape(){
  const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position,c=[]

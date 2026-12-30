@@ -39,7 +39,7 @@ run(async({p,ev,open,assert})=>{
       if(!m.isMesh)return
       const a=m.geometry.attributes.position
       for(let i=0;i<a.count;i+=9){
-       v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld)
+       m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld)
        wet=min(wet,v.y)
       }
      })
