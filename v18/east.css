@@ -1,0 +1,58 @@
+/* 东海图志. The tools stay in the old safe-area lanes, including TapTap. */
+.eastSea #route {display:flex;gap:6px;align-items:center}
+.eastSea #route button {flex:1 1 0;width:auto;min-width:48px}
+.eastSea #eastLocate{background:#1c625318;color:#194e44}
+.eastSea #build.eastTool{color:#fffbe8;background:#985134}
+.eastSea #goal{line-height:1.45;font-variant-numeric:tabular-nums}
+.eastSea aside{min-width:204px}
+.eastFolio{display:grid;grid-template-columns:minmax(240px,1fr) minmax(275px,1.1fr);gap:24px;color:#244a42;padding:0 0 9px;align-items:start}
+.bayPicture{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;justify-items:center;text-align:center}
+#bayPicture{display:block;position:static;inset:auto;pointer-events:auto;height:auto;min-width:0;touch-action:pan-y;width:100%;max-width:395px;aspect-ratio:1;cursor:crosshair;filter:drop-shadow(0 8px 8px #5441212e)}
+#bayNote{font-size:12px;color:#795a36;margin:0 0 11px}
+.bayNames{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.bayNames button,.edition{font-size:13px;min-height:33px;padding:4px 6px;line-height:1.3;border:1px solid #a986474a;background:#f7f0df}
+.bayNames button.on{background:#23635a;color:#fff7da}.bayNames button:disabled{color:#78746d;opacity:.67}
+.workPage{text-align:left}
+.workPage h3{font-size:23px;letter-spacing:.14em;margin:10px 0 5px}
+.workPage p{font-size:14px;line-height:1.64;margin:7px 0 10px}
+.workPage .workRow{display:grid;grid-template-columns:18px 1fr auto;text-align:left;width:100%;align-items:baseline;gap:6px;padding:9px 2px;background:none;font-size:15px;box-shadow:none;border:none;border-top:1px solid #96632e38;border-radius:0;white-space:normal;line-height:1.45}
+.workPage .workRow:hover{background:#ad75320c}
+.workRow span{display:block;min-width:0}
+.workRow small{display:block;font-size:12px;line-height:1.5;color:#616959}
+.workRow b{font-size:12px;font-family:system-ui,sans-serif;color:#a54726}
+.workRow i{font-style:normal;color:#a45e28}
+.workRow.met b,.workRow.met i{color:#2c7a69}
+.workRow.met small{display:none}
+.workPage .bayKey{font-size:12px;color:#5b6860;margin:12px 0;background:#f3e6cb;padding:8px 12px;border-radius:8px}
+.bayKey b{color:#99501b}.bayKey b:nth-child(2){color:#2e7056}.bayKey b:nth-child(3){color:#18617c}
+.workPage .actions{gap:5px;margin-top:10px;justify-content:flex-start}
+.workPage .actions button{font-size:13px;padding:5px 10px;min-height:34px}
+.eastSea #route:has(#eastTide:not([hidden])) #eastLocate{display:none}
+.eastSea #route #eastTide{color:#fff4da;background:#216675;letter-spacing:.1em}
+#returnShip{position:absolute;z-index:14;top:14%;left:50%;transform:translateX(-50%);background:#214c47eb;color:#fff8e2;padding:9px 17px;font-size:14px;letter-spacing:.08em}
+#returnShip{top:auto;bottom:max(12%,var(--tap-base,0px))}
+.eastSail> *:not(#seaCanvas):not(#returnShip),.framing #eastTide,.film #eastTide{visibility:hidden!important}
+@media(max-width:680px) and (orientation:portrait){
+ .eastFolio{display:flex;flex-direction:column;gap:4px}
+ .bayPicture{width:100%;grid-template-columns:1.1fr 1fr;gap:6px}
+ #bayNote{grid-row:2;grid-column:1/-1;margin:0}
+ .bayNames{grid-template-columns:repeat(2,1fr)}
+ .bayNames button{font-size:12px;padding:2px}
+ .eastSea aside{min-width:0}
+ .eastSea #route button{min-width:42px;padding:3px 7px}
+}
+@media (max-height:570px){
+ .eastSea aside{min-width:166px}
+ .eastSea #route{gap:4px}
+ .eastSea #route button{min-height:30px;font-size:12px;margin-top:4px}
+ .eastFolio{grid-template-columns:minmax(174px,.75fr) minmax(246px,1fr);gap:12px}
+ .bayNames button{font-size:11px;padding:1px}
+ #bayPicture{max-width:224px}
+ .workPage p,.workPage .workRow{font-size:13px;margin:0}
+ .workPage h3{margin:3px 0;font-size:16px}
+ .workPage .workRow{padding:6px 0;gap:2px}
+ .workRow small{font-size:11px}
+
+}
+.perches{font-size:14px;padding:7px 0;color:#205e56}
+.perches summary{cursor:pointer;font-weight:700}

@@ -1,0 +1,324 @@
+/* Only the TapTap H5 build loads this file. The sea and film stay full bleed. */
+:root {
+  --native-top: env(safe-area-inset-top, 0px);
+  --native-right: env(safe-area-inset-right, 0px);
+  --native-bottom: env(safe-area-inset-bottom, 0px);
+  --native-left: env(safe-area-inset-left, 0px);
+  --tap-top: max(var(--native-top), var(--tap-capsule-bottom, 0px), var(--notch-y, 0px));
+  --tap-right: max(var(--native-right),var(--notch-x, 0px));
+  --tap-bottom: max(var(--native-bottom),var(--notch-base, 0px));
+  --tap-left: max(var(--native-left),var(--notch-x, 0px));
+  --tap-vh: 100vh;
+  --tap-height: calc(var(--tap-vh) - var(--tap-top) - var(--tap-bottom));
+  --tap-width: calc(100vw - var(--tap-left) - var(--tap-right));
+  --tap-center: calc(var(--tap-left) + var(--tap-width) / 2);
+  --tap-gap: min(24px, var(--edge));
+  --tap-x: calc(var(--tap-left) + var(--tap-gap));
+  --tap-end: calc(var(--tap-right) + var(--tap-gap));
+  --tap-y: calc(var(--tap-top) + var(--tap-gap));
+  --tap-base: calc(var(--tap-bottom) + var(--tap-gap));
+  --tap-inner: calc(var(--tap-width) - var(--tap-gap) * 2);
+}
+/* A few full-screen WebViews return zero for all four native insets.
+   In that case reserve both sides, since the user can flip the phone. */
+@media (min-aspect-ratio: 2/1) and (max-height: 500px) {
+  :root[data-no-insets] { --notch-x: min(7vw, 60px); --notch-base: 21px }
+}
+@media (max-aspect-ratio: 1/2) and (max-width: 500px) {
+  :root[data-no-insets] { --notch-y: min(15vw, 60px); --notch-base: 34px }
+}
+@supports (height: 100dvh) { :root { --tap-vh: 100dvh } }
+html, body { margin: 0; overscroll-behavior: none; height: var(--tap-vh) }
+#seaCanvas { width: 100vw !important; height: var(--tap-vh) !important; touch-action: none }
+button, input[type=range] { touch-action: manipulation }
+#seaEdges { clip-path: inset(var(--tap-top) var(--tap-right) var(--tap-bottom) var(--tap-left)) }
+
+header, nav, #clock { top: var(--tap-y) }
+header, aside, #extras { left: var(--tap-x) }
+nav, #view { right: var(--tap-end) }
+#clock { left: calc(var(--tap-left) + var(--tap-width) * .42) }
+#voyageHUD { top: calc(var(--tap-y) + 52px); right: var(--tap-end); left: auto }
+aside, body.endless aside { top: calc(var(--tap-y) + clamp(84px, 14vh, 200px)) }
+#bottom, #note, #meter, #flightDirector, #filmbar, #lensbar {
+  left: var(--tap-center);
+  max-width: var(--tap-inner);
+}
+#bottom, #filmbar, #lensbar { bottom: var(--tap-base) }
+#tray, #tip { max-width: var(--tap-inner) }
+#tray { overflow-x: auto; overscroll-behavior: contain }
+#view, #extras { bottom: calc(var(--tap-base) + 9px) }
+#note, #meter { top: calc(var(--tap-y) + 55px); bottom: auto }
+body:has(#meter:not([hidden])) #note { top: calc(var(--tap-y) + 102px) }
+
+/* Native dialogs stay centered within the safe rectangle, including sticky
+   headings. The backdrop and transparent cinematic dialog cover the viewport. */
+dialog.paper:not(#prologue) {
+  inset: var(--tap-y) var(--tap-end) var(--tap-base) var(--tap-x);
+  margin: auto;
+  max-width: var(--tap-inner);
+  max-height: min(880px, calc(var(--tap-height) - var(--tap-gap) * 2));
+  overflow: auto;
+}
+#flightDirector { top: var(--tap-y); flex-wrap: wrap }
+#filmbar #timeline { min-width: 55px }
+#prologue #skipPrologue, #prologue #dawnMark { top: var(--tap-y) }
+#prologue #skipPrologue { right: var(--tap-end) }
+#prologue #dawnMark, #prologue #filmPause { left: var(--tap-x) }
+#prologue #filmPause { bottom: var(--tap-base); transform: none }
+#prologue #dawnTrack {
+  left: calc(var(--tap-x) + 56px);
+  right: calc(var(--tap-end) + 56px);
+  bottom: calc(var(--tap-base) + 19px);
+}
+#prologue #dawnCaption {
+  left: var(--tap-x);
+  width: var(--tap-inner);
+  bottom: calc(var(--tap-base) + clamp(48px, 7vh, 88px));
+}
+#prologue #dawnEnter { left: var(--tap-center); bottom: calc(var(--tap-base) + 9vh) }
+
+/* Compact horizontal HUD. Reserve the center for flight and touch selection. */
+@media (max-width: 1100px), (max-height: 570px) {
+  :root { --tap-gap: 8px }
+  header .seal, header small, #clock #day, nav #wardrobe i, nav #worldLink i { display: none }
+  header h1 { font-size: 22px }
+  header { top: calc(var(--tap-y) + 6px) }
+  #clock { left: calc(var(--tap-x) + 89px); right: auto; transform: none }
+  #clock button { min-height: 31px; padding-inline: 7px }
+  nav { gap: 4px }
+  nav .glass { min-height: 37px; font-size: 13px }
+  nav .glass:not(.icon), nav #wardrobe { padding-inline: 9px }
+  nav .icon { width: 36px; padding: 0 }
+  #voyageHUD { top: calc(var(--tap-y) + 44px); gap: 4px }
+  #voyageHUD button { min-height: 34px; padding-inline: 8px; font-size: 12px }
+  #voyageHUD #expand i, #nextIncome { display: none }
+  aside, body.endless aside { top: calc(var(--tap-y) + 45px) }
+  #extras, #view { flex-direction: row; padding: 3px; gap: 2px; bottom: calc(var(--tap-base) + 4px) }
+  #extras i { display: none }
+  #extras button, body.endless #extras button, #view button, #view #minus, #view #plus, #view #home, #view #lens, #view #plan {
+    min-height: 35px; min-width: 34px; width: 35px; padding: 0; font-size: 13px;
+  }
+  #view #minus, #view #plus { font-size: 20px }
+  footer.paper { gap: 2px; padding: 5px }
+  footer button, body.endless footer button { min-height: 37px; height: 37px; font-size: 14px; gap: 4px; padding-inline: 8px }
+  footer i svg { width: 20px; height: 20px }
+  footer em, footer .divider { display: none !important }
+  #tip { max-width: min(var(--tap-inner), 48vw) }
+  #note, #meter { top: auto; bottom: calc(var(--tap-base) + 112px) }
+  body:has(#meter:not([hidden])) #note { top: auto; bottom: calc(var(--tap-base) + 156px) }
+  body:has(#tray:not([hidden])) #meter { visibility: hidden }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  :root { --tap-gap: 6px }
+  aside, body.endless aside {
+    max-height: calc(var(--tap-height) - 114px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    width: clamp(136px, 26vw, 174px); padding: 7px 10px;
+  }
+  aside .topline { margin-bottom: 0 }
+  #goal, #stats { margin: 2px 0; font-size: 11px }
+  #route button, #questDetail { margin-top: 3px }
+  #flightDirector button { min-height: 32px }
+  #flightDirector #actName { display: none }
+  #note, #meter { bottom: calc(var(--tap-base) + 61px) }
+  body:has(#meter:not([hidden])) #note { bottom: calc(var(--tap-base) + 103px) }
+  body:has(#tray:not([hidden])) aside { max-height: calc(var(--tap-height) - 184px) }
+  .dialogHead, #panel .dialogHead { padding: 6px 14px }
+  .dialogHead h2 { font-size: 21px }
+}
+
+
+@media (max-width: 870px) and (orientation: landscape) {
+  nav .glass:not(.icon), nav #wardrobe { padding-inline: 6px; font-size: 12px }
+  #bottom { left: calc(var(--tap-x) + (var(--tap-inner) - 202px) / 2) }
+  #extras, #view { left: auto; right: var(--tap-end) }
+  #extras { bottom: calc(var(--tap-base) + 52px) }
+  #tip { max-width: calc(var(--tap-inner) - 204px) }
+  #tray {
+    position: static; max-width: calc(var(--tap-inner) - 204px);
+    padding: 4px;
+  }
+  #tray button, body.endless #tray button { padding: 7px 6px; font-size: 13px; gap: 4px }
+  #tray button i svg { width: 17px; height: 17px }
+  #tray small { font-size: 10px }
+  #note, #meter { max-width: 45vw; left: calc(var(--tap-center) - 16px) }
+  #vaultFlag { top: 37px }
+}
+@media (max-width: 660px) and (orientation: landscape) {
+  :root { --tap-gap: 5px }
+  header h1 { font-size: 19px }
+  #clock { left: calc(var(--tap-x) + 73px) }
+  nav .icon { width: 31px }
+  #bottom { left: var(--tap-x); transform: none; align-items: flex-start }
+  footer button, body.endless footer button { font-size: 13px; padding-inline: 6px }
+  #blessing i, #auto i { display: none }
+  #view button, #view #minus, #view #plus, #view #home, #view #lens, #view #plan { width: 32px; min-width: 32px }
+  #tray { max-width: calc(var(--tap-inner) - 172px) }
+  #tray button > i { display: none }
+  #voyageHUD #supplies { gap: 4px }
+  #voyageHUD button { padding-inline: 6px }
+  #voyageHUD #supplies b { font-size: 12px; min-width: 14px }
+  #flightDirector { gap: 0 }
+  #flightDirector button { padding: 0 6px }
+}
+@media (orientation: portrait) and (max-width: 830px) {
+  :root { --tap-gap: 8px }
+  #clock { top: calc(var(--tap-y) + 44px); left: auto; right: var(--tap-end) }
+  #clock #day { display: inline }
+  #voyageHUD { left: var(--tap-x); right: auto }
+  body.endless #day { display: none }
+  aside, body.endless aside { top: calc(var(--tap-y) + 89px) }
+  #extras, #view { bottom: calc(var(--tap-base) + 104px) }
+  #tip { max-width: var(--tap-inner); font-size: 11px; padding: 4px 10px }
+  #tray { position: absolute; bottom: 154px }
+  #note, #meter { bottom: calc(var(--tap-base) + 156px) }
+  body:has(#meter:not([hidden])) #note { bottom: calc(var(--tap-base) + 201px) }
+  #vaultFlag { top: 100%; z-index: 1 }
+}
+@media (orientation: portrait) and (max-width: 650px) {
+  aside, body.endless aside { width: var(--tap-inner) }
+  nav .glass:not(.icon), nav #wardrobe { padding-inline: 6px; font-size: 12px }
+  nav .icon { width: 33px }
+  #extras, #view { gap: 1px }
+  #extras button, body.endless #extras button, #view button, #view #minus, #view #plus, #view #home, #view #lens, #view #plan { width: 33px; min-width: 33px }
+}
+@media (orientation: portrait) and (max-width: 415px) {
+  :root { --tap-gap: 5px }
+  header h1 { font-size: 18px; letter-spacing: 0 }
+  nav { gap: 2px }
+  nav .icon { width: 31px }
+  nav .glass:not(.icon), nav #wardrobe { padding-inline: 4px }
+  #clock button { padding-inline: 5px }
+  #voyageHUD button { padding-inline: 6px }
+  #extras button, body.endless #extras button, #view button, #view #minus, #view #plus, #view #home, #view #lens, #view #plan { width: 31px; min-width: 31px; font-size: 12px }
+  #filmbar #timeline { width: 21vw }
+}
+@media (orientation: portrait) and (max-width: 365px) {
+  header h1 { font-size: 16px }
+  nav .glass:not(.icon), nav #wardrobe { padding-inline: 3px }
+  #extras, #view { padding-inline: 2px }
+  #extras button, body.endless #extras button, #view button, #view #minus, #view #plus, #view #home, #view #lens, #view #plan { width: 30px; min-width: 30px }
+  #clock button { padding-inline: 4px }
+  #blessing i { display: none }
+}
+
+
+
+/* Touch layout. The first menu button, task card and viewing tools share
+   the safe left edge. Keep mouse windows on their existing layout. */
+@media (pointer: coarse), (hover: none), (min-resolution: 1.5dppx) and (max-width: 1100px) and (max-height: 540px), (min-resolution: 1.5dppx) and (max-width: 540px) and (max-height: 1100px) {
+  nav, #extras { left: var(--tap-x); right: auto }
+  #view { left: auto; right: var(--tap-end) }
+  #bottom { left: var(--tap-center); transform: translateX(-50%); align-items: center }
+  #clock { left: auto; right: var(--tap-end); transform: none }
+  header { left: auto; right: calc(var(--tap-end) + 106px) }
+  header .seal, header small, #clock #day { display: none }
+  header h1 { font-size: 21px }
+  nav button, #extras button { white-space: nowrap }
+
+@media (orientation: landscape) {
+  :root {
+    --tap-gap: clamp(7px, 1.5vh, 14px);
+    --clock-width: 89px;
+    --dock-height: clamp(44px, 12vh, 52px);
+    --top-height: clamp(36px, 10vh, 44px);
+    --second-row: calc(var(--tap-y) + var(--top-height) + 8px);
+    --dock-base: var(--tap-base);
+    --dock-top: calc(var(--dock-base) + var(--dock-height));
+  }
+  nav { gap: clamp(4px, .7vw, 8px) }
+  nav .glass { height: var(--top-height); min-height: 0; font-size: 13px }
+  nav .icon { padding: 0; width: var(--top-height) }
+  nav .glass:not(.icon), nav #wardrobe { padding-inline: clamp(7px, 1.2vw, 14px) }
+  nav #wardrobe em { display: none }
+  #clock {
+    height: var(--top-height); padding: 2px 3px; width: var(--clock-width); gap: 1px;
+    justify-content: space-evenly;
+  }
+  #clock button, body.endless #clock button { padding: 0; flex: 1; min-height: 0; height: 100% }
+  #clock #speed { min-width: 0 }
+  #clock #skyButton { display: none }
+  @media (min-height: 571px) {
+    :root { --clock-width: 131px }
+    #clock #skyButton { display: flex }
+  }
+  header { top: var(--tap-y); height: var(--top-height); right: calc(var(--tap-end) + var(--clock-width) + 12px) }
+  aside, body.endless aside {
+    top: var(--second-row);
+    max-height: calc(var(--tap-vh) - var(--second-row) - var(--dock-top) - 8px);
+    overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; pointer-events: auto;
+  }
+  #voyageHUD { top: var(--second-row); right: var(--tap-end); left: auto }
+  #voyageHUD button { min-height: var(--top-height) }
+  #extras, #view, footer.paper {
+    height: var(--dock-height); padding: 3px; gap: 2px;
+    border-radius: 32px; flex-direction: row;
+  }
+  #extras, #view { bottom: var(--dock-base) }
+  #extras button, body.endless #extras button, #view button, #view #minus, #view #plus,
+  #view #home, #view #lens, #view #plan, footer button, body.endless footer button {
+    min-height: 0; height: 100%; padding: 0; width: auto;
+    min-width: 0; font-size: 14px; gap: 4px;
+  }
+  #extras button, body.endless #extras button { min-width: clamp(40px, 6vw, 58px); padding-inline: 6px }
+  #extras i { display: none }
+  #view button, #view #minus, #view #plus, #view #home, #view #lens, #view #plan {
+    width: clamp(35px, 4.6vw, 44px)
+  }
+  #view #minus, #view #plus { font-size: 21px }
+  footer button, body.endless footer button { padding-inline: clamp(6px, 1.15vw, 15px) }
+  footer i svg { width: 21px; height: 21px }
+  footer em, footer .divider { display: none !important }
+  #bottom { gap: 7px }
+  #tip { max-width: min(48vw, var(--tap-inner)) }
+  #tray {
+    position: static; padding: 4px; max-width: min(var(--tap-inner), 50vw);
+    scroll-padding-inline: 5px;
+  }
+  #note, #meter { bottom: calc(var(--dock-top) + 9px); top: auto; left: var(--tap-center); max-width: 46vw }
+  body:has(#meter:not([hidden])) #note { bottom: calc(var(--dock-top) + 53px); top: auto }
+  body:has(#tray:not([hidden])) #note { bottom: calc(var(--dock-top) + 76px) }
+  body:has(#tray:not([hidden])) #meter { visibility: hidden }
+  /* Only lift the two side groups if the actual controls need a second row. */
+  :root[data-split-dock] { --dock-base: calc(var(--tap-base) + var(--dock-height) + 5px) }
+  :root[data-split-dock] #tray { margin-bottom: calc(var(--dock-height) + 5px) }
+  :root[data-split-dock] #tip { display: none }
+}
+@media (orientation: landscape) and (max-width: 870px) {
+  #blessing i { display: none }
+  footer button, body.endless footer button { padding-inline: 7px }
+  #extras button, body.endless #extras button { font-size: 13px }
+}
+@media (orientation: landscape) and (max-width: 690px) {
+  nav .glass:not(.icon), nav #wardrobe { padding-inline: 6px; font-size: 12px }
+  nav { gap: 4px }
+  header h1 { font-size: 17px }
+  :root { --clock-width: 77px }
+  #view button, #view #minus, #view #plus, #view #lens, #view #home, #view #plan { width: 34px }
+  #extras button, body.endless #extras button { min-width: 36px; padding-inline: 4px }
+  #tray button { flex: none }
+  #tray button small { display: none }
+  #tray { max-width: 44vw }
+  #title { font-size: 16px }
+}
+@media (orientation: portrait) {
+  #clock { right: var(--tap-end); top: calc(var(--tap-y) + 44px) }
+  header { top: var(--tap-y); height: 37px; right: var(--tap-end); left: auto }
+  #voyageHUD { left: var(--tap-x); right: auto; top: calc(var(--tap-y) + 44px) }
+  aside, body.endless aside { top: calc(var(--tap-y) + 89px) }
+  #extras, #view { bottom: calc(var(--tap-base) + 104px) }
+  #clock #day { display: none }
+  @media (max-width: 365px) { header h1 { font-size: 15px } }
+}
+}
+
+/* Keep the two actions within the safe area on small, double-row docks. */
+@media (orientation: landscape) and (max-height: 370px) {
+  :root[data-split-dock] body.eastSea aside { padding: 6px 10px }
+  :root[data-split-dock] body.eastSea #stats { display:none }
+  :root[data-split-dock] body.eastSea #title { font-size:14px; line-height:1.2 }
+  :root[data-split-dock] body.eastSea #route button { min-height:28px;margin-top:1px }
+  :root[data-split-dock] body.eastSea #goal { margin:1px 0;white-space:nowrap; font-size:10.8px }
+}

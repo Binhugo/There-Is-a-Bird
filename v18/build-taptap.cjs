@@ -1,0 +1,15 @@
+// Separate TapTap entry. The existing offline HTML and ZIP are never regenerated here.
+const fs=require('node:fs'),path=require('node:path')
+const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8').replace(/^\uFEFF/,'')
+const dir=path.resolve(__dirname,'../TapTap-H5')
+fs.mkdirSync(dir,{recursive:true})
+if(fs.readdirSync(dir).some(n=>n!=='index.html'))throw Error('Unexpected files in TapTap-H5')
+const extraCSS=['tap-safe','tap-services'].map(n=>'<link rel="stylesheet" href="'+n+'.css">').join('\n')
+const extraJS=['tap-safe','tap-constants','tap-cloud','tap-services'].map(n=>'<script src="'+n+'.js"></script>').join('\n')
+const out=read('index.html').replace('</head>',extraCSS+'\n</head>').replace('</body>',extraJS+'\n</body>')
+ .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,n)=>'<style>'+read(n)+'</style>')
+ .replace(/<script src="([^"]+)"><\/script>/g,(_,n)=>'<script>\n'+read(n).replace(/<\/script/gi,'<\\/script')+'\n</script>')
+if(/<script src=|<link rel=/.test(out)||!out.includes('tapDesk')||!out.includes('TAPTAP_CONFIG'))throw Error('Incomplete TapTap build')
+fs.writeFileSync(path.join(dir,'index.html'),out.replace('</head>','<link rel="icon" href="data:,"></head>')+'\n<!--'+read('three.LICENSE')+'-->')
+console.log('TapTap-H5/index.html',fs.statSync(path.join(dir,'index.html')).size,'bytes')
+

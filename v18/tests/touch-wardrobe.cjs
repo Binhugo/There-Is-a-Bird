@@ -1,0 +1,30 @@
+const run=require('./fixture.cjs')
+run(async({open,p,ev,shot,assert})=>{
+ p.setDefaultTimeout(12000)
+ await open('harbor')
+ await ev(()=>{if(!paused)pause()})
+ const touch=key=>p.locator(key).first().tap()
+ for(const [width,height]of [[390,844],[320,568],[740,360]]){
+  await p.setViewportSize({width,height})
+  await touch('#wardrobe')
+  const bounds=await ev(()=>{
+   const frame=$('#modelOrbit').getBoundingClientRect(),canvas=$('#modelOrbit canvas').getBoundingClientRect()
+   return [Math.abs(frame.width-canvas.width),Math.abs(frame.height-canvas.height)]
+  })
+  assert(bounds.every(x=>x<2))
+  await touch('[data-pet="4"]')
+  await touch('[data-fit="0,5"]')
+  assert(await p.isDisabled('#equip'))
+  if(width===390)await shot('触屏试穿')
+  await touch('#resetFit');await touch('[data-pet="1"]')
+  await touch('[data-fit="3,0"]')
+  await touch('#equip')
+  assert.deepEqual(await ev(()=>[arch.m.trade.guild.friend,arch.m.trade.guild.wear]),[1,[1,1,0]])
+  await touch('#tradeDesk');await touch('#townList')
+  await p.selectOption('#workChoice','26')
+  await touch('#backMarket')
+  await touch('[data-port-tab="4"]');await touch('#visitYard')
+  await touch('#yardBack');await touch('#panel .dialogHead button')
+ }
+ console.log('Touch controls, outfit guard, live preview bounds, town catalogue and shipyard in portrait and landscape OK')
+},390,844,{isMobile:true,hasTouch:true})

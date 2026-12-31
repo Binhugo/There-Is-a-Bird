@@ -1,0 +1,376 @@
+/* Sea-green lacquer, cinnabar seals and illuminated vellum. */
+.harbor .wharfTabs{gap:3px}
+.harbor .wharfTabs button{padding-inline:13px}
+.harbor .wharfTabs button:nth-child(5):not(.on),.harbor .wharfTabs button:nth-child(6):not(.on){color:#a94327;background:#f3dfc6}
+.harbor .wharfTabs button:hover{box-shadow:inset 0 0 0 1px #ac8a485c}
+.harbor:has(.wardrobe) .harborBand,.harbor:has(.guildIntro) .harborBand{display:none}
+.harbor:has(.wardrobe) .harborNav,.harbor:has(.guildIntro) .harborNav{padding-top:0}
+.harbor:has(.wardrobe) .dockFoot{display:none}
+.policyBar,.vesselRow,.guildPorts,.guildIntro,.contractTitle,.contractTake,.signedCharter section,.recipe,.quickShop,.guildRecord,.harbor .commissionStrip{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.policyBar,.vesselRow,.guildPorts{margin:10px 0;background:#e7eddf;border-radius:12px;padding:9px 13px;flex-wrap:wrap}
+.policyBar label,.vesselRow label,.guildPorts label{display:flex;align-items:center;gap:10px;white-space:nowrap;color:#306256;font-weight:700}
+.policyBar span,.vesselRow span{flex:1;font-size:12px;color:#526b5e}
+.harbor #townList{background:transparent;color:#285b50;font-weight:bold}
+.harbor .inlayMini{display:flex;flex-direction:column;border:1px solid #ac8b4f4d;background:linear-gradient(155deg,#1d5856,#0f393a);color:#fff7d5;border-radius:13px;font-size:15px;gap:5px;padding:10px 4px}
+.harbor .inlayMini:enabled:hover{background:#22675f;color:#fff7d5}
+.inlayMini .portrait{width:84px;height:78px;filter:drop-shadow(1px 3px 6px #081f2080);object-fit:contain}
+.inlayMini small,.guildIntro small,.commissionStrip small,.signedCharter small,.contractGrid small,.recipe small{display:block;font-size:12px;letter-spacing:0;font-weight:400}
+.inlayMini small,.guildIntro small{color:#ffda94}
+.enterprise,.fairRow{scroll-margin:90px}
+.recipe{padding:12px 9px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(110deg,#f1e6c8,#fff9eb);gap:0}
+.recipe>div{flex:1;text-align:center}
+.recipe i{font-style:normal;color:#955033}
+.recipe .ware{width:42px;height:42px;display:block;margin:0 auto 5px}
+.recipe small,.contractGrid small,.signedCharter small,.commissionStrip small{color:#527269}
+.fairRow{flex-wrap:wrap}
+.fairRow span{flex:1}
+.fairRow .portrait{width:56px;height:57px}
+.guildIntro{position:relative;overflow:hidden;isolation:isolate;padding:14px 17px;color:#fff9df;background:linear-gradient(124deg,#174643,#287366);border-radius:15px;outline:1px solid #d4b5749e;outline-offset:-5px;margin-top:13px}
+.guildIntro:before{content:'';position:absolute;right:4%;top:-146%;width:44%;aspect-ratio:1;z-index:-1;opacity:.29;background:repeating-radial-gradient(circle,transparent 0 9px,#f6dc93a6 10px, transparent 11px 15px)}
+.guildIntro strong{font-size:23px;letter-spacing:.1em}
+.guildIntro .sealMark{width:48px;height:48px;flex-shrink:0}
+.guildIntro>div,.signedCharter section div,.commissionStrip span{flex:1}
+.harbor .guildIntro button{background:#ffedc6;color:#8a3b1f;font-weight:600;white-space:nowrap}
+.harbor .commissionStrip{width:100%;border-radius:13px;text-align:left;margin:10px 0 0;padding:8px 15px;background:linear-gradient(105deg,#f3e2c3,#fff5df);border:1px solid var(--line);letter-spacing:0}
+.commissionStrip .sealMark{width:34px;height:34px}
+.commissionStrip strong,.commissionStrip b,.contractTitle span{color:#a43e25}
+.commissionStrip b{font-size:16px}
+.guildPorts select{min-width:0;flex:1}
+.guildPorts label{flex:1;min-width:0}
+.contractGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.contractGrid:has(section:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.contractGrid section,.signedCharter section{background:linear-gradient(154deg,#fffdf4,#f8efd9);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.contractGrid section{display:flex;flex-direction:column;gap:7px}
+.contractGrid section>div:not(.contractTitle,.contractTake){display:flex;align-items:center;gap:9px}
+.contractGrid section>small{margin-top:auto}
+.contractGrid .ware,.signedCharter .ware{flex:none}
+.contractTitle{border-bottom:1px solid var(--line);padding-bottom:6px;gap:3px}
+.contractTitle b{font-size:18px}
+.contractTitle span{font-size:12px}
+.harbor .contractTake button{min-width:62px}
+.guildRecord{padding:11px 16px;border-top:1px solid var(--line);margin-top:12px}
+.guildRecord b{font-size:17px;color:#95462c}
+.signedCharter section{margin:8px 0}
+.signedCharter progress{display:block;width:100%;height:6px;margin-top:5px}
+.signedCharter em{color:#26745d;font-weight:700;font-style:normal}
+.guildLadder{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.guildLadder span{color:#827b67;padding:7px;border-radius:8px}
+.guildLadder span.met{background:#d8e8d9;color:#1b6351}
+.quickShop{justify-content:flex-start;flex-wrap:wrap;margin:8px 0}
+.quickShop button{border-radius:14px;background:#f0dfc1;font-size:13px;padding:7px 14px}
+@media(max-width:820px){
+ .harbor .wharfTabs{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ .harbor .wharfTabs button{width:100%;padding-inline:3px}
+ .harborNav{flex-wrap:wrap}
+ .harbor #portSelect{width:100%}
+ .contractGrid{grid-template-columns:1fr 1fr}
+ .contractGrid section,.signedCharter section{padding:10px}
+}
+@media(max-width:580px){
+ .policyBar,.vesselRow,.guildPorts{gap:6px;padding:8px}
+ .policyBar span,.vesselRow span{order:3;flex-basis:100%}
+ .harbor .wharfTabs button{font-size:12px;min-height:34px}
+ .guildIntro{padding:11px;gap:6px;flex-wrap:wrap}
+ .guildIntro .sealMark{width:31px;height:31px}
+ .guildIntro strong{font-size:17px}
+ .guildIntro>div{min-width:105px}
+ .harbor .guildIntro button{padding-inline:9px;min-height:31px;font-size:12px}
+ .guildPorts label{width:100%;flex-basis:100%}
+ .guildRecord{padding:9px 4px;gap:3px;font-size:11px}
+ .guildRecord b{font-size:14px}
+ .contractGrid,.contractGrid:has(section:nth-child(4)){grid-template-columns:1fr;gap:8px}
+ .contractGrid section{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center}
+ .contractTitle{grid-column:1/-1;padding-bottom:4px}
+ .contractGrid section>div:not(.contractTitle,.contractTake){grid-column:1/-1}
+ .contractGrid section>small{margin:0}
+ .contractTake{gap:7px}
+ .contractTitle b{font-size:16px}
+ .signedCharter section,.harbor .commissionStrip{gap:6px;padding:8px}
+ .signedCharter .ware,.commissionStrip .sealMark{width:25px;height:25px}
+ .harbor .signedCharter button{padding:4px 8px}
+ .recipe b{font-size:12px}
+ .fairRow .portrait{display:none}
+ .guildLadder{grid-template-columns:1fr}
+}
+
+/* Three-dimensional workshop catalogue and plumage fitting mirror. */
+.modelStage{position:relative;isolation:isolate;overflow:hidden;margin:10px 0 0;aspect-ratio:1.17;border-radius:15px;outline:1px solid #e1ca8b8c;outline-offset:-6px;background:radial-gradient(ellipse at 50% 56%,#8dc2a6 0%,#478b82 43%,#174f53 82%,#123b46)}
+.modelStage>.modelOrbit,.modelStage>svg{position:absolute;bottom:0;left:0;width:100%;height:42%;pointer-events:none}
+.modelStage>.modelOrbit{height:100%;pointer-events:auto}
+.modelOrbit canvas{position:static;inset:auto;display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-6px;border-radius:15px;filter:drop-shadow(0 6px 6px #092d3344)}
+.modelOrbit canvas:active{cursor:grabbing}
+.modelMoon{position:absolute;width:65%;aspect-ratio:1;left:50%;top:52%;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(#ffeeac,#f7d984c9 56%,#ffdda74d);box-shadow:0 0 30px #ffe7a747;outline:1px solid #f4eeadb3;outline-offset:7px}
+.modelMoon:after,.modelMoon:before{content:'';position:absolute;inset:-16px;border-radius:50%;border:1px dashed #ffe7bb66}
+.modelMoon:after{inset:-25px;border-style:solid;border-color:#ffefba2e}
+.windowTag{position:absolute;left:14px;top:12px;color:#ffedb1;letter-spacing:.13em;font-size:11px;text-shadow:0 1px 4px #113937;pointer-events:none}
+.dressTop,.poseBar,.fitFoot,.bondName,.bondGauge,.dressHeading,.workPicker{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.dressTop{margin-top:11px}
+.harbor .dressTop h3{font-size:23px;letter-spacing:.1em}
+.harbor .dressTop button{background:#f7e4c8;color:#883d23;gap:6px}
+.dressTop .sealMark{width:24px;height:24px}
+.dressingGrid{display:grid;grid-template-columns:45% minmax(0,1fr);gap:20px}
+.dressHeading{margin:8px 0 6px}
+.dressHeading b{font-size:17px;letter-spacing:.03em}
+.dressHeading small,.bondName small,.bondGauge small,.rankNames small,.wardrobe small{font-size:12px;color:#6f735b;letter-spacing:0}
+.poseBar{gap:0;padding:6px 0;justify-content:center}
+.harbor .poseBar button:not(.on){background:none}
+.poseBar button{min-height:30px}
+.petPicks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.harbor .petPicks button,.harbor .outfitLines button{display:flex;flex-direction:column;gap:2px;letter-spacing:0;padding:4px 0;border-radius:10px;background:linear-gradient(140deg,#fffef4,#f3e8ca);border:1px solid var(--line);font-size:13px}
+.harbor .petPicks button{min-height:87px;padding:6px 0}
+.petPicks .portrait{width:94%;max-width:64px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 2px #965d2430)}
+.petPicks span{font-weight:600}
+.petPicks small,.outfitLines small{font-size:10px}
+.harbor .wardrobe button.selected{background:#d9eadd;color:#1c5a4a;border-color:#226e60;box-shadow:inset 0 0 0 1px #387867}
+.outfitLines{display:grid;gap:5px}
+.outfitLines>div{display:grid;grid-template-columns:2.15em repeat(5,minmax(0,1fr));align-items:stretch;gap:4px}
+.outfitLines label{align-self:center;letter-spacing:0;font-size:12px;color:#6c6658}
+.harbor .outfitLines button{font-size:12px;min-height:34px;letter-spacing:0;line-height:1.25}
+.harbor .outfitLines>div:first-child button{height:66px}
+.outfitLines i{width:13px;height:16px;display:block;border:2px solid #b69350;transform:rotate(45deg);border-radius:75% 35% 75% 38%;background:linear-gradient(90deg,var(--stone) 44%,#fff1b4 48%,var(--stone) 64%);margin-bottom:1px}
+#bondCard{border:1px solid var(--line);border-radius:12px;background:#f5edd6;padding:8px 13px}
+#bondCard b{font-size:17px;color:#743a22}
+.bondGauge{margin-top:3px}
+.bondGauge progress{flex:1;margin:0;height:6px;width:60%}
+.fitFoot{margin:12px 0 0;flex-wrap:wrap}
+.fitFoot span{flex:1;font-size:12px;color:#8d4226}
+.harbor .fitFoot button{white-space:nowrap;padding-inline:12px}
+.bondInfo{margin:10px 0 0;border-top:1px solid var(--line);padding-top:9px;color:#657265;font-size:12px}
+.bondInfo summary{cursor:pointer}
+.workPicker{flex-wrap:wrap}
+.workPicker label{display:flex;align-items:center;white-space:nowrap;gap:6px;min-width:0}
+.workPicker select{flex:1}
+.workshopView .modelStage{aspect-ratio:2.23}
+.workshopView .modelMoon{width:45%;top:60%}
+.rankNames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}
+.rankNames>div{padding:6px 0;border-radius:11px;border:1px solid var(--line);background:linear-gradient(140deg,#fffdf0,#f3e7c9);text-align:center}
+.rankNames b{font-size:17px;display:block}
+.rankNames span{font-size:13px;justify-content:center}
+.rankNames .now{background:#dfebdc;border-color:#429181}
+@media(max-width:740px){
+ .dressingGrid{grid-template-columns:100%;gap:6px}
+ .mirror{display:grid;grid-template-columns:55% auto;gap:6px;margin-top:9px}
+ .mirror .modelStage{grid-row:1/3;margin:0;aspect-ratio:auto;min-height:175px}
+ .mirror .modelMoon{width:59%}
+ .poseBar{align-self:end;flex-wrap:wrap}
+ #bondCard{align-self:start}
+ .harbor .poseBar button{padding-inline:8px}
+ .wardrobe .windowTag{font-size:10px;letter-spacing:0}
+ .petPicks .portrait{height:47px}
+ .workshopView .modelStage{aspect-ratio:1.95}
+ .workPicker label{width:100%}
+ .workPicker label:last-child{padding-left:2em}
+ .rankNames b{font-size:15px}
+}
+@media(max-width:480px){
+ .mirror{grid-template-columns:1fr}
+ .mirror .modelStage{grid-row:auto;aspect-ratio:1.4;min-height:0}
+ .poseBar{padding:0}
+ #bondCard{padding:5px 10px}
+ .petPicks{gap:3px}
+ .harbor .petPicks button{font-size:12px;min-height:75px}
+ .harbor .outfitLines button{font-size:11px;min-height:37px}
+ .harbor .outfitLines>div:first-child button{height:60px}
+ .harbor .dressTop h3{font-size:19px}
+ .harbor .dressTop button{padding-inline:8px;font-size:12px}
+ .outfitLines>div{gap:3px;grid-template-columns:22px repeat(5,minmax(0,1fr))}
+ .outfitLines label{font-size:10px}
+ .fitFoot{margin-top:8px}
+ .fitFoot span{flex-basis:100%}
+ .fitFoot button{flex:1}
+ .rankNames{gap:3px}
+ .rankNames b{font-size:13px}
+ .rankNames small,.rankNames span{font-size:11px}
+ .rankNames .coinPair{gap:2px}
+ .workshopView .windowTag{font-size:10px;top:7px;left:12px;letter-spacing:0}
+}
+
+.harbor .yardEntry{display:flex;gap:11px;justify-content:flex-start;width:100%;margin-top:10px;border-radius:13px;padding:8px 16px;background:linear-gradient(110deg,#dfeae0,#f5e8cc);border:1px solid var(--line);text-align:left;line-height:1.5}
+.yardEntry span{flex:1;font-size:16px;font-weight:bold}
+.yardEntry b{font-size:13px;color:#8e4027}
+.yardEntry i svg{width:31px;height:31px}
+.yardEntry small,.yardHead small,.offering small,.chartsCollected small{display:block;font-size:12px;letter-spacing:0;font-weight:400;color:#527361}
+.yardHead{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.yardHead .modelStage{aspect-ratio:1.4;margin:0}
+.yardHead h3{font-size:25px;margin-top:2px;color:#993d21;letter-spacing:.1em}
+.yardHead p{margin:4px 0 11px}
+.yardSteps>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:7px 3px;gap:7px}
+.yardSteps .won,.yardStatus .met{color:#137061}
+.yardSteps b{white-space:nowrap}
+.yardSteps .now b{color:#a64625}
+.yardStatus{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}
+.yardStatus span{font-size:12px;background:#f2e2cc;padding:3px 9px;color:#a64b32;border-radius:12px}
+.yardStatus span.met{background:#d6ebe1}
+.stockHandoff{padding:13px;background:#fffdf4;border:1px solid var(--line);border-radius:14px}
+.stockHandoff .portSail{flex-wrap:wrap;background:none;padding:0}
+.stockHandoff .portSail select{min-width:0;flex:1}
+.stockHandoff p{margin-bottom:0}
+.offering,.chartsCollected{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;text-align:center}
+.chartsCollected{grid-template-columns:repeat(7,minmax(0,1fr))}
+.chartsCollected>div{border-radius:12px;padding:8px 3px;background:#efe9d8}
+.chartsCollected .portrait{width:92%;aspect-ratio:1;height:auto;object-fit:contain}
+.chartsCollected>div:not(.collected) .portrait{filter:grayscale(.85);opacity:.61}
+.chartsCollected>div.collected{background:#e0ead8}
+.offering .ware,.chartsCollected b{display:block;margin:5px auto}
+.offering progress{margin:5px 0 0;width:85%;height:6px}
+.outfitLines>div{grid-template-columns:25px repeat(6,minmax(0,1fr));gap:3px}
+.harbor .outfitLines button{font-size:11px}
+@media(min-width:960px){#panel:has(.wardrobe){width:min(924px,94vw)}.harbor .outfitLines button{font-size:12px}}
+@media(max-width:740px){
+ .yardHead{grid-template-columns:1fr;gap:10px}
+ .yardHead .modelStage{aspect-ratio:1.9}
+ .yardHead .modelMoon{width:45%}
+ .chartsCollected{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .stockHandoff .portSail select{flex-basis:100%}
+ .stockHandoff{padding:9px}
+ .offering{gap:3px}
+ .offering small,.offering b{font-size:11px}
+}
+@media(max-width:480px){
+ .outfitLines>div{grid-template-columns:13px repeat(6,minmax(0,1fr));gap:2px}
+ .harbor .outfitLines button{font-size:11px}
+ .harbor .outfitLines button span{max-width:100%;text-wrap:balance}
+ .outfitLines label{writing-mode:vertical-rl}
+ .harbor .yardEntry{padding:8px;gap:6px}
+ .yardEntry small{font-size:11px}
+ .yardEntry b{font-size:12px}
+ .yardEntry i svg{width:25px;height:25px}
+}
+@media(max-width:430px) and (min-height:710px){
+ .mirror{position:sticky;top:62px;z-index:1;padding:4px 0;background:#fdf7e8;border-bottom:1px solid #c6a26788}
+ .mirror .modelStage{aspect-ratio:1.68}
+ .mirror .modelMoon{width:52%}
+ #bondCard{padding:3px 9px;display:grid;grid-template-columns:1fr 1fr;gap:3px;align-items:center;font-size:11px}
+ #bondCard .bondName small{display:none}
+ #bondCard .bondGauge{grid-column:1/-1;margin:0}
+ #bondCard .bondName b{font-size:13px}
+}
+
+.profitLine{display:grid;grid-template-columns:1fr 1.35fr 1.35fr .87fr;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:11px 4px}
+.profitLine .ware{flex:none;margin-right:6px}
+.profitLine>div{display:flex;align-items:center}
+.profitLine small{display:block;font-size:11px;color:var(--muted)}
+.profitLine>div:last-child{display:grid;text-align:right;color:#a04b2c;gap:4px}
+.profitLine button{white-space:nowrap}
+.quoteKey{font-weight:bold;color:#8c4729;background:#f2e5cb;border-radius:10px;padding:8px}
+.quoteKey b:last-child{text-align:right}
+@media(max-width:695px){
+ .profitLine{grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:11px;margin:8px 0;padding:9px}
+ .quoteKey{display:none}
+ .profitLine>span:first-child{grid-column:1/-1}
+ .profitLine>span:first-child small{display:inline;margin-left:8px}
+ .profitLine>div:last-child{display:flex;grid-column:1/-1;justify-content:space-between}
+ .profitLine>div:not(:last-child){display:block}
+ .profitLine>div:nth-child(2):before{content:'去程';color:var(--muted);font-size:11px}
+ .profitLine>div:nth-child(3):before{content:'返程';color:var(--muted);font-size:11px}
+ .profitLine .ware{width:24px;height:24px;vertical-align:middle;margin:0 5px}
+}
+@media(max-width:350px){
+ .harbor .wharfButtons button{padding-inline:8px;font-size:12px}
+ .dockTitle{flex-wrap:wrap}
+}
+
+/* Main wardrobe stays readable independently of the port controls. */
+nav #wardrobe{color:#fff8de;background:linear-gradient(120deg,#217467,#155550);border:1px solid #fff0bc;box-shadow:0 2px 9px #13433930;gap:6px;white-space:nowrap}
+nav #wardrobe i{color:#ffdb8c}
+nav #wardrobe em{font-style:normal}
+nav #wardrobe:hover{background:#247769}
+.dressingRoom .dressTop{margin:0 0 6px}
+@media(min-width:1251px) and (max-width:1500px) and (min-height:571px){#clock{left:44%}nav{gap:6px}nav .glass:not(.icon){padding-inline:12px}}
+@media(max-width:1300px){nav #wardrobe{padding-inline:10px}nav #wardrobe em{display:none}nav #worldLink i{display:none}}
+@media(max-width:1120px){nav #chart i,nav #book i{display:none}nav .glass:not(.icon){padding-inline:9px}}
+@media(max-width:740px){nav #wardrobe i{display:none}nav #worldLink i{display:none}nav #chart i,nav #book i{display:none}}
+@media(max-width:650px){nav .glass:not(.icon){padding-inline:7px}nav #wardrobe{padding-inline:8px}}
+@media(max-width:460px){header .seal,header small{display:none}nav .glass:not(.icon){padding-inline:6px}nav #wardrobe{padding-inline:6px}}
+@media(max-width:380px){nav{gap:2px}nav .glass:not(.icon),nav #wardrobe{padding-inline:4px}nav .icon{width:28px}header h1{font-size:18px;letter-spacing:0}}
+@media(max-width:342px){nav .glass:not(.icon),nav #wardrobe{padding-inline:3px}nav .icon{width:26px}nav .glass{font-size:11px}}
+@media(max-height:570px) and (orientation:landscape) and (max-width:820px){
+ nav .glass:not(.icon),nav #wardrobe{padding-inline:6px;font-size:12px}
+ nav #wardrobe i{display:none}
+}
+
+/* A shared fitting-room switch keeps the dragon visible on small screens. */
+.fittingTabs{display:flex;gap:2px;padding:3px;border-radius:20px;background:#e6e6d3}
+.harbor .fittingTabs button{background:none;color:#375b53;min-height:29px;border-radius:18px;padding:4px 15px;font-weight:600;white-space:nowrap}
+.harbor .fittingTabs button[aria-pressed=true]{color:#fff8d4;background:#1d635b;box-shadow:0 1px 3px #3a48242b}
+.dragonRoom .dressingGrid{grid-template-columns:51% minmax(0,1fr);align-items:start}
+.dragonRoom .mirror{display:block}
+.dragonRoom .modelStage{aspect-ratio:1.37;background:radial-gradient(ellipse at 55% 40%,#e4e7b3 0%,#7eb6a2 41%,#296b69 76%,#104449)}
+.dragonRoom .modelMoon{width:57%;top:45%}
+.dragonRoom .poseBar{gap:4px}
+.dragonRoom .poseBar button{flex:1;min-height:34px;padding:5px}
+.dragonRoom .windowTag{color:#fffae2;font-size:12px}
+.dragonOptions .dressHeading{margin:9px 0 6px}
+.dragonOptions .fitFoot{margin-top:14px}
+.dragonOptions .fitFoot span{flex:1;font-size:13px;color:#28625a;font-weight:600}
+.dragonCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.harbor .dragonCards button{display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(140deg,#fffef6,#efe3ca);border:1px solid var(--line);border-radius:12px;position:relative;padding:5px 1px 7px;letter-spacing:0;line-height:1.3}
+.harbor .dragonCards button.selected:after{content:'✓';border-radius:50%;width:17px;height:17px;line-height:17px;background:#1b6858;color:#fff6cb;position:absolute;right:3px;top:3px;font-size:12px}
+.dragonCards img{display:block;width:94%;height:clamp(45px,7.7vh,68px);object-fit:contain;filter:drop-shadow(1px 3px 2px #5f39202c)}
+.dragonCards b{font-size:15px;font-weight:600}
+.dragonCards small{font-size:11px}
+.harbor .dragonHelp{font-size:13px;color:#6a735d;line-height:1.6;margin:12px 0 0}
+@media(max-width:760px){
+ .dragonRoom .dressingGrid{grid-template-columns:100%;gap:0}
+ .dragonRoom .mirror{margin-top:0}
+ .dragonRoom .modelStage{aspect-ratio:1.83;margin:0;min-height:0;max-height:33vh}
+ .dragonRoom .poseBar{padding:4px 0}
+ .dragonOptions .dressHeading{margin:4px 0}
+ .dragonOptions .fitFoot{margin-top:10px}
+ .dragonCards img{height:clamp(39px,6.4vh,60px)}
+ .dragonCards b{font-size:14px}
+ .dragonCards small{font-size:10px}
+}
+@media(max-width:500px){
+ .harbor .fittingTabs button,.harbor .dressTop #findSeals{padding:4px 8px;font-size:12px}
+ .harbor .dressTop #findSeals{gap:3px}
+ .dressTop .sealMark{width:17px;height:17px}
+ .dragonRoom .dressingGrid{gap:0}
+ .dragonOptions .fitFoot span{font-size:11px;letter-spacing:0}
+ .dragonRoom .fitFoot button{font-size:13px;padding-inline:10px}
+ .dragonRoom .mirror{top:55px}
+}
+@media(max-width:365px){
+ .harbor .fittingTabs button,.harbor .dressTop #findSeals{padding:3px 6px}
+ .dressTop .sealMark,.dragonCards small{display:none}
+ .dragonOptions .fitFoot span{font-size:10px}
+ .dragonRoom .poseBar button{min-height:29px}
+}
+
+
+/* Short windows still leave the model in sight beside the controls. */
+@media(max-width:760px),(max-height:670px){
+ #panel:has(.dragonRoom) .content{padding-top:9px;padding-bottom:12px}
+ #panel:has(.dragonRoom) .dialogHead{padding-block:7px}
+ #panel:has(.dragonRoom) .dialogHead small{display:none}
+ .dragonRoom .dragonChoices{padding:0;margin:0 0 7px}
+ .dragonOptions .fitFoot{margin-top:6px}
+ .dragonRoom .poseBar{padding-block:3px}
+ .dragonRoom .modelStage{width:100%}
+ .dragonRoom .mirror{top:49px}
+ .dragonRoom .windowTag{font-size:10px;letter-spacing:0}
+ .harbor .dragonHelp{margin-top:6px;font-size:12px}
+}
+@media(max-height:700px) and (max-width:575px){
+ .dragonRoom .mirror{position:sticky;z-index:1;top:46px;background:#fdf7e8}
+ .dragonRoom .modelStage{max-height:24vh}
+ .dragonCards img{height:34px}
+ .dragonRoom .dragonCards small{display:none}
+ .dragonRoom .dressHeading b{font-size:14px}
+}
+@media(max-height:510px) and (min-width:576px){
+ #panel:has(.dragonRoom){width:min(960px,96vw);max-height:96vh}
+ #panel:has(.dragonRoom) .dialogHead{padding:4px 12px}
+ #panel:has(.dragonRoom) h2{font-size:18px}
+ #panel:has(.dragonRoom) .content{padding:4px 12px 10px}
+ .dragonRoom .dressingGrid{grid-template-columns:45% minmax(0,1fr);gap:12px}
+ .dragonRoom .mirror{position:sticky;top:44px;margin:0}
+ .dragonRoom .modelStage{margin:0;max-height:calc(96vh - 128px);min-height:140px;aspect-ratio:1.63}
+ .dragonRoom .dragonCards small,.dragonRoom .windowTag{display:none}
+ .dragonCards img{height:clamp(30px,10vh,50px)}
+ .dragonRoom .dressHeading{margin:1px 0}
+ .dragonRoom .dressHeading b,.dragonRoom .dragonCards b{font-size:13px}
+ .dragonOptions .fitFoot span{font-size:11px}
+ .harbor .dragonCards button{padding:3px}
+ .dragonRoom .poseBar button{padding-inline:3px;font-size:12px}
+}

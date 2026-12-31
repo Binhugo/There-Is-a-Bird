@@ -1,0 +1,18 @@
+#tapDesk {
+ padding: 14px 16px; margin: 0 0 18px; border-radius: 14px;
+ background: linear-gradient(110deg,#153e40,#1a5b58); color: #fff3d0;
+ box-shadow: inset 0 0 0 1px #cfaf7255;
+}
+#tapDesk strong { font-size: 15px; letter-spacing: 1px }
+#tapDesk div, #tapArchive .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px }
+#tapDesk button, #tapArchive button:not(.dialogHead button) { min-height: 40px; padding: 6px 14px }
+#tapDesk button { background: #fff2d6; color: #164c4d; border: none }
+#tapDesk button:hover { background: #ffdf98 }
+#tapDesk p { color: #ffebc9; margin: 6px 0 0 }
+#tapDesk p:empty { display: none }
+#tapArchive { width: min(500px,95vw) }
+#tapArchive .tapSummaries p { background: #2564600f; padding: 9px; border-radius: 8px; overflow-wrap: anywhere }
+#tapArchive .hint { font-size: 12px; line-height: 1.6; margin: 12px 0 0; color: #586a65 }
+#tapArchive .actions button.on { background: #1a6059; color: #fff6da }
+#tapArchive [role=status] { margin-top: 0 }
+
