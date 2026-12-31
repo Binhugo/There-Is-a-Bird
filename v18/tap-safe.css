@@ -50,6 +50,22 @@ aside, body.endless aside { top: calc(var(--tap-y) + clamp(84px, 14vh, 200px)) }
 #note, #meter { top: calc(var(--tap-y) + 55px); bottom: auto }
 body:has(#meter:not([hidden])) #note { top: calc(var(--tap-y) + 102px) }
 
+/* The book sits directly above the objective card in the mobile HUD.
+   Mark new chapters inside the existing button instead of covering the card. */
+nav #book[data-chapter]::before { content: none }
+nav #book[data-chapter] {
+  color: #513814;
+  background: linear-gradient(120deg, #fff6da, #f5cd83);
+  border-color: #ffe8b0;
+  box-shadow: inset 0 0 0 1px #bc792b66, 0 2px 9px #84481536;
+}
+nav #book.unread[data-chapter]::after {
+  width: 7px;
+  height: 7px;
+  background: #c64324;
+  box-shadow: 0 0 0 1px #ffefd1;
+}
+
 /* Native dialogs stay centered within the safe rectangle, including sticky
    headings. The backdrop and transparent cinematic dialog cover the viewport. */
 dialog.paper:not(#prologue) {

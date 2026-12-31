@@ -67,6 +67,17 @@ run(async ({p,ev,open,shot,assert})=>{
     assert(await ev(t=>mode===t&&L===361,id))
     for(const sc of scenarios){
       const b=await resize(sc)
+      // The book used to open a wide badge behind the objective card
+      // during the five seconds after a newly earned film.
+      if(id==='story'){
+        const mark=await ev(()=>{
+          Annals.reveal(1)
+          const book=document.querySelector('#book')
+          return [getComputedStyle(book,'::before').content,
+            getComputedStyle(book,'::after').width,book.classList.contains('unread')]
+        })
+        if(mark[0]!=='none'||parseFloat(mark[1])<6||!mark[2])issues.push([b.width,'new chapter overlaps objective',mark])
+      }
       await check(b,hud,id)
       const row=await ev(()=>[...document.querySelectorAll('aside button:not([hidden])')].map(el=>{
         const r=el.getBoundingClientRect()
